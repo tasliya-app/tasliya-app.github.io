@@ -1954,6 +1954,58 @@ body{line-height:1.6}
 .chbar.live.chb2 .chside.l .chscore,.chbar.live.chb2 .chside.r .chscore,.chbar.live.chb2 .chside.lead .chscore{box-shadow:none!important;border:none!important;background:none!important}
 .chbar.live.chb2 .chname{max-width:150px!important;overflow:hidden!important}
 .chbar.live.chb2 .chname span{display:block!important;max-width:88px!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+
+/* ===== جولة الأبطال: اقتراب من التصميم المعتمد (الحجم والسلوك كما هما) ===== */
+.chbar.live.chb2{background:radial-gradient(120% 140% at 0% 50%,#be185d66 0%,rgba(190,24,93,0) 55%),radial-gradient(120% 140% at 100% 50%,#1d4ed866 0%,rgba(29,78,216,0) 55%),linear-gradient(180deg,#14092e 0%,#070818 100%)!important;border:2px solid #facc15!important;border-radius:22px!important;box-shadow:0 0 0 1px #fde68a55,0 0 26px #facc1555,0 12px 30px #000c!important}
+.chbar.live.chb2 .chname{border-radius:999px!important;border:1px solid #fde68a88!important;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.16))!important;box-shadow:inset 0 1px 0 #fff3,0 2px 6px #0008!important;position:relative!important}
+.chbar.live.chb2 .chside.l .chname{background:linear-gradient(90deg,#831843cc,#db2777aa)!important;border-color:#f9a8d4aa!important}
+.chbar.live.chb2 .chside.r .chname{background:linear-gradient(90deg,#1e3a8acc,#2563ebaa)!important;border-color:#93c5fdaa!important}
+.chbar.live.chb2 .chname span::before,.chbar.live.chb2 .chname span::after{content:"★";color:#fde047;font-size:10px;margin:0 3px;text-shadow:0 0 4px #facc15}
+.chbar.live.chb2 .chav{border-width:3px!important}
+.chbar.live.chb2 .chside .chname .chav::before{content:"👑";position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:12px;line-height:1;filter:drop-shadow(0 1px 2px #000)}
+.chbar.live.chb2 .chscore{background:linear-gradient(180deg,#000d,#0b0a22c0)!important;border-radius:12px!important;padding:2px 12px!important;box-shadow:inset 0 1px 0 #fff2,0 2px 6px #000a!important}
+.chbar.live.chb2 .cht{display:inline-flex!important;align-items:center!important;gap:4px!important;background:linear-gradient(180deg,#1a1205,#050510)!important;border:2px solid #facc15!important;border-radius:12px!important;padding:3px 10px!important;clip-path:none!important;box-shadow:0 0 12px #facc1566,inset 0 0 8px #facc1522!important}
+.chbar.live.chb2 .cht::before{content:"⏱";font-size:13px;text-shadow:none}
+.chbar.live.chb2 .chmid .chvs{font-size:34px!important;padding:0 6px!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{width:30px!important;height:24px!important;flex:0 0 30px!important}
+.chbar.live.chb2 .chbt{border:3px solid #facc15!important;border-radius:999px!important;overflow:visible!important;box-shadow:0 0 14px #facc1566,inset 0 2px 6px #000c!important;height:30px!important}
+.chbar.live.chb2 .chbt::before,.chbar.live.chb2 .chbt::after{content:"";position:absolute;top:50%;width:26px;height:22px;transform:translateY(-50%);background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2040%2030%22%3E%3Cpath%20d%3D%22M38%2026C28%204%2012%202%202%2010C10%209%2016%2012%2020%2018C24%2024%2030%2028%2038%2026Z%22%20fill%3D%22%23facc15%22%20stroke%3D%22%23b45309%22%20stroke-width%3D%221.2%22/%3E%3C/svg%3E") center/contain no-repeat;filter:drop-shadow(0 1px 2px #000);z-index:2}
+.chbar.live.chb2 .chbt::before{left:-12px}
+.chbar.live.chb2 .chbt::after{right:-12px;transform:translateY(-50%) scaleX(-1)}
+.chbar.live.chb2 .chfire{width:42px!important;height:42px!important;border-radius:50%!important;background:radial-gradient(circle,#2a1505,#0b0a22)!important;border:2px solid #facc15!important;box-shadow:0 0 14px #facc15aa!important;display:flex!important;align-items:center!important;justify-content:center!important;font-size:22px!important;top:50%!important;transform:translate(-50%,-50%)!important;z-index:3}
+
+/* ===== جولة الأبطال: تصحيح الحدود والأسماء الطويلة والأجنحة والتاج ===== */
+.chbar.live.chb2{padding:12px 14px!important}
+.chbar.live.chb2 .chtop2{display:flex!important;align-items:flex-start!important;gap:6px!important;width:100%!important}
+.chbar.live.chb2 .chside{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;position:relative!important;padding-top:6px!important}
+.chbar.live.chb2 .chname{width:100%!important;max-width:100%!important;min-width:0!important;box-sizing:border-box!important;padding:3px 8px 3px 46px!important;margin:0!important;height:36px!important;display:flex!important;align-items:center!important;justify-content:flex-start!important;position:relative!important;border-radius:999px!important}
+.chbar.live.chb2 .chname span:not(.chav){min-width:0!important;max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:13px!important;display:block!important;flex:1 1 auto!important}
+.chbar.live.chb2 .chname span:not(.chav)::before,.chbar.live.chb2 .chname span:not(.chav)::after{content:none!important}
+.chbar.live.chb2 .chname .chav{position:absolute!important;left:3px!important;top:50%!important;transform:translateY(-50%)!important;width:32px!important;height:32px!important;flex:0 0 32px!important}
+.chbar.live.chb2 .chside .chname .chav::before{top:-15px!important;font-size:12px!important}
+.chbar.live.chb2 .chscore{align-self:center!important;margin-top:6px!important}
+.chbar.live.chb2 .chmid{flex:0 0 104px!important;width:104px!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important;padding-top:0!important}
+.chbar.live.chb2 .chmid::before{font-size:18px!important;margin-bottom:-4px!important}
+.chbar.live.chb2 .chmid .chvs{font-size:30px!important;gap:2px!important;padding:0!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{width:20px!important;height:16px!important;flex:0 0 20px!important}
+.chbar.live.chb2 .cht{font-size:17px!important;padding:2px 8px!important}
+.chbar.live.chb2 .chbt::before,.chbar.live.chb2 .chbt::after{display:none!important}
+.chbar.live.chb2 .chbt{margin-top:6px!important}
+
+/* ===== جولة الأبطال: أجنحة عصرية أكبر ===== */
+.chbar.live.chb2 .chmid{flex:0 0 120px!important;width:120px!important}
+.chbar.live.chb2 .chmid .chvs{font-size:28px!important;gap:3px!important;padding:0!important;filter:none!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{content:""!important;width:34px!important;height:26px!important;flex:0 0 34px!important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 44 34%22%3E%0A%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fef08a%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23facc15%22/%3E%3Cstop offset=%221%22 stop-color=%22%23b45309%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cpath d=%22M42 30C34 14 22 6 3 4C12 9 17 14 19 21C25 16 33 15 42 30Z%22 fill=%22url%28%23g%29%22 stroke=%22%2378350f%22 stroke-width=%221.2%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M42 30C32 23 20 22 8 26C15 27 19 30 21 33C28 32 36 32 42 30Z%22 fill=%22%23eab308%22 stroke=%22%2378350f%22 stroke-width=%221.2%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M42 30C36 25 30 24 25 24C29 27 31 30 32 33C36 33 39 32 42 30Z%22 fill=%22%23fde047%22 stroke=%22%2378350f%22 stroke-width=%221%22 stroke-linejoin=%22round%22/%3E%0A%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 0 4px #facc15aa) drop-shadow(0 2px 2px #000a)!important;transform:none!important}
+.chbar.live.chb2 .chmid .chvs::after{transform:scaleX(-1)!important}
+
+/* ===== جولة الأبطال: تاج وجناحان كبيران فقط حول VS ===== */
+.chbar.live.chb2 .chbt::before,.chbar.live.chb2 .chbt::after{display:none!important}
+.chbar.live.chb2 .chmid{flex:0 0 150px!important;width:150px!important}
+.chbar.live.chb2 .chmid .chvs{flex-wrap:nowrap!important;flex-shrink:0!important}
+.chbar.live.chb2 .chmid::before{content:"👑"!important;font-size:22px!important;margin-bottom:-2px!important}
+.chbar.live.chb2 .chmid .chvs{font-size:34px!important;gap:2px!important;padding:0!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{content:""!important;width:44px!important;height:34px!important;flex:0 0 44px!important;min-width:44px!important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 46%22%3E%0A%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fef9c3%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23facc15%22/%3E%3Cstop offset=%221%22 stop-color=%22%2392400e%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cpath d=%22M58 42C50 20 32 7 3 4C14 11 18 17 20 23C27 17 36 15 44 18C50 22 54 32 58 42Z%22 fill=%22url%28%23g%29%22 stroke=%22%2378350f%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M58 42C46 31 30 27 9 31C17 34 21 39 23 45C35 42 47 42 58 42Z%22 fill=%22%23eab308%22 stroke=%22%2378350f%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M58 42C50 35 41 34 33 36C37 39 39 43 40 46C48 45 54 44 58 42Z%22 fill=%22%23fde047%22 stroke=%22%2378350f%22 stroke-width=%221.1%22 stroke-linejoin=%22round%22/%3E%0A%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 0 5px #facc15aa) drop-shadow(0 2px 2px #000a)!important}
+.chbar.live.chb2 .chmid .chvs::after{transform:scaleX(-1)!important}
 </style>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
 </head>
