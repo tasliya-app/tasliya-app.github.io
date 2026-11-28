@@ -2006,6 +2006,56 @@ body{line-height:1.6}
 .chbar.live.chb2 .chmid .chvs{font-size:34px!important;gap:2px!important;padding:0!important}
 .chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{content:""!important;width:44px!important;height:34px!important;flex:0 0 44px!important;min-width:44px!important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 60 46%22%3E%0A%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fef9c3%22/%3E%3Cstop offset=%22.45%22 stop-color=%22%23facc15%22/%3E%3Cstop offset=%221%22 stop-color=%22%2392400e%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cpath d=%22M58 42C50 20 32 7 3 4C14 11 18 17 20 23C27 17 36 15 44 18C50 22 54 32 58 42Z%22 fill=%22url%28%23g%29%22 stroke=%22%2378350f%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M58 42C46 31 30 27 9 31C17 34 21 39 23 45C35 42 47 42 58 42Z%22 fill=%22%23eab308%22 stroke=%22%2378350f%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22/%3E%0A%3Cpath d=%22M58 42C50 35 41 34 33 36C37 39 39 43 40 46C48 45 54 44 58 42Z%22 fill=%22%23fde047%22 stroke=%22%2378350f%22 stroke-width=%221.1%22 stroke-linejoin=%22round%22/%3E%0A%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 0 5px #facc15aa) drop-shadow(0 2px 2px #000a)!important}
 .chbar.live.chb2 .chmid .chvs::after{transform:scaleX(-1)!important}
+
+/* ===== جولة الأبطال: أجنحة أوضح وإزالة الإطار الأوسط الذي يحجب الأسماء ===== */
+.chbar.live.chb2 .chmid{background:none!important;border:none!important;box-shadow:none!important;padding:0!important;flex:0 0 116px!important;width:116px!important;min-width:0!important;overflow:visible!important}
+.chbar.live.chb2 .chmid::before{content:"👑"!important;font-size:20px!important;margin-bottom:-2px!important;display:block!important}
+.chbar.live.chb2 .chmid .chvs{flex-wrap:nowrap!important;flex-shrink:0!important;font-size:32px!important;gap:0!important;padding:0!important;filter:none!important;margin:0 -4px!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{content:""!important;display:block!important;width:40px!important;height:31px!important;min-width:40px!important;flex:0 0 40px!important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 64 48%22%3E%0A%3Cdefs%3E%3ClinearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fffbeb%22/%3E%3Cstop offset=%22.35%22 stop-color=%22%23fde047%22/%3E%3Cstop offset=%22.75%22 stop-color=%22%23d97706%22/%3E%3Cstop offset=%221%22 stop-color=%22%2378350f%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cg stroke=%22%23451a03%22 stroke-width=%221.3%22 stroke-linejoin=%22round%22 fill=%22url%28%23g%29%22%3E%0A%3Cpath d=%22M60 44Q30 2 4 6Q26 14 60 44Z%22/%3E%0A%3Cpath d=%22M60 44Q34 14 8 18Q30 24 60 44Z%22 opacity=%22.95%22/%3E%0A%3Cpath d=%22M60 44Q36 26 14 30Q34 34 60 44Z%22 opacity=%22.92%22/%3E%0A%3Cpath d=%22M60 44Q42 38 24 40Q42 42 60 44Z%22 opacity=%22.9%22/%3E%0A%3C/g%3E%0A%3Cg stroke=%22%23fef9c3%22 stroke-width=%22.8%22 fill=%22none%22 opacity=%22.8%22%3E%3Cpath d=%22M56 40Q34 12 6 8%22/%3E%3Cpath d=%22M56 42Q34 22 10 19%22/%3E%3C/g%3E%0A%3C/svg%3E") center/contain no-repeat!important;filter:drop-shadow(0 0 4px #facc15aa) drop-shadow(0 2px 2px #000a)!important;transform:none!important}
+.chbar.live.chb2 .chmid .chvs::after{transform:scaleX(-1)!important}
+
+/* ===== جولة الأبطال: الأجنحة خارج تدفق الوسط حتى لا تضيق الأسماء ===== */
+.chbar.live.chb2 .chmid{flex:0 0 84px!important;width:84px!important;position:relative!important;z-index:0!important;overflow:visible!important}
+.chbar.live.chb2 .chside{z-index:2!important}
+.chbar.live.chb2 .chmid .chvs{position:relative!important;margin:0!important;font-size:30px!important;width:84px!important;justify-content:center!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{position:absolute!important;top:50%!important;width:44px!important;height:34px!important;min-width:44px!important;flex:none!important;margin:0!important;transform:translateY(-50%)!important;z-index:-1!important}
+.chbar.live.chb2 .chmid .chvs::before{left:-46px!important}
+.chbar.live.chb2 .chmid .chvs::after{right:-46px!important;left:auto!important;transform:translateY(-50%) scaleX(-1)!important}
+
+
+/* ===== جولة الأبطال: صور كبيرة وأسماء واضحة وبرق ذهبي بدل الأجنحة ===== */
+.chbar.live.chb2 .chtop2{align-items:flex-start!important;justify-content:space-between!important;gap:4px!important;width:100%!important}
+.chbar.live.chb2 .chside{flex:1 1 0!important;min-width:0!important;display:flex!important;flex-direction:column!important;align-items:center!important;padding-top:66px!important;position:relative!important;z-index:2!important}
+.chbar.live.chb2 .chname{position:relative!important;width:100%!important;height:30px!important;margin:0!important;padding:0 12px!important;box-sizing:border-box!important;display:flex!important;align-items:center!important;justify-content:center!important;border-radius:999px!important}
+.chbar.live.chb2 .chname span:not(.chav){width:100%!important;padding-left:0!important;text-align:center!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:14px!important;display:block!important}
+.chbar.live.chb2 .chname .chav{position:absolute!important;left:50%!important;top:-70px!important;transform:translateX(-50%)!important;width:62px!important;height:62px!important;border-width:3px!important;z-index:3!important;box-shadow:0 0 0 2px #0b0a22,0 0 16px #facc15aa,0 4px 10px #000a!important}
+.chbar.live.chb2 .chside .chname .chav::before{top:-17px!important;font-size:15px!important}
+.chbar.live.chb2 .chside.l .chname .chav{box-shadow:0 0 0 2px #0b0a22,0 0 16px #f472b6cc,0 4px 10px #000a!important}
+.chbar.live.chb2 .chside.r .chname .chav{box-shadow:0 0 0 2px #0b0a22,0 0 16px #38bdf8cc,0 4px 10px #000a!important}
+.chbar.live.chb2 .chscore{margin-top:8px!important;align-self:center!important;min-width:44px!important;text-align:center!important}
+.chbar.live.chb2 .chmid{flex:0 0 78px!important;width:78px!important;min-width:0!important;padding:0!important;margin:0!important;background:none!important;border:none!important;box-shadow:none!important;position:relative!important;z-index:1!important;overflow:visible!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:flex-start!important}
+.chbar.live.chb2 .chmid::before{content:"👑"!important;font-size:20px!important;line-height:1!important;margin-bottom:-2px!important;filter:drop-shadow(0 0 6px #facc15)!important}
+.chbar.live.chb2 .chmid .chvs{position:relative!important;display:block!important;width:78px!important;font-size:34px!important;font-weight:900!important;line-height:1.1!important;text-align:center!important;padding:0!important;margin:0!important;background:linear-gradient(180deg,#fffbeb 0%,#fde047 40%,#eab308 70%,#a16207 100%)!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;filter:drop-shadow(0 0 6px #facc15aa) drop-shadow(0 2px 2px #000c)!important}
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{content:""!important;position:absolute!important;top:50%!important;left:-26px!important;right:auto!important;width:22px!important;height:38px!important;min-width:22px!important;flex:none!important;margin:0!important;transform:translateY(-50%)!important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 30 52%22%3E%0A%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fffbeb%22/%3E%3Cstop offset=%22.4%22 stop-color=%22%23fde047%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f97316%22/%3E%3C/linearGradient%3E%3C/defs%3E%0A%3Cpath d=%22M18 1L4 30H13L8 51L26 20H16L22 1Z%22 fill=%22url%28%23f%29%22 stroke=%22%237c2d12%22 stroke-width=%221%22 stroke-linejoin=%22round%22/%3E%0A%3C/svg%3E") center/contain no-repeat!important;-webkit-background-clip:border-box!important;background-clip:border-box!important;color:initial!important;filter:drop-shadow(0 0 5px #facc15cc) drop-shadow(0 0 10px #f97316aa)!important;z-index:-1!important}
+.chbar.live.chb2 .chmid .chvs::after{left:auto!important;right:-26px!important;transform:translateY(-50%) scaleX(-1)!important}
+.chbar.live.chb2 .cht{margin-top:6px!important}
+
+/* ===== جولة الأبطال: إظهار الصورة فوق الاسم ===== */
+.chbar.live.chb2 .chname{overflow:visible!important}
+.chbar.live.chb2 .chname .chav{background-color:#1e1b4b!important;background-size:cover!important;background-position:center!important}
+
+/* ===== جولة الأبطال: البرق مائل نحو VS وأطول قليلاً ===== */
+.chbar.live.chb2 .chmid .chvs::before{width:26px!important;height:64px!important;min-width:26px!important;left:-40px!important;transform:translateY(-40%) rotate(-42deg)!important}
+.chbar.live.chb2 .chmid .chvs::after{width:26px!important;height:64px!important;min-width:26px!important;right:-40px!important;left:auto!important;transform:translateY(-40%) scaleX(-1) rotate(-42deg)!important}
+
+/* ===== جولة الأبطال: البرق ممتد من إطار الصورة إلى محاذاة VS ===== */
+.chbar.live.chb2 .chmid .chvs::before,.chbar.live.chb2 .chmid .chvs::after{top:-18px!important;width:56px!important;height:54px!important;min-width:56px!important;background:url("data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 56 54%22%3E%0A%3Cdefs%3E%3ClinearGradient id=%22f%22 x1=%220%22 y1=%220%22 x2=%220%22 y2=%221%22%3E%3Cstop offset=%220%22 stop-color=%22%23fffbeb%22/%3E%3Cstop offset=%22.5%22 stop-color=%22%23fde047%22/%3E%3Cstop offset=%221%22 stop-color=%22%23f59e0b%22/%3E%3C/linearGradient%3E%3Cfilter id=%22glow%22 x=%22-40%25%22 y=%22-40%25%22 width=%22180%25%22 height=%22180%25%22%3E%3CfeGaussianBlur stdDeviation=%221.4%22 result=%22b%22/%3E%3CfeMerge%3E%3CfeMergeNode in=%22b%22/%3E%3CfeMergeNode in=%22SourceGraphic%22/%3E%3C/feMerge%3E%3C/filter%3E%3C/defs%3E%0A%3Cg transform=%22translate%2828 27%29 rotate%28-58%29 scale%282.3%29 translate%28-12 -12%29%22 filter=%22url%28%23glow%29%22%3E%0A%3Cpath d=%22M14 2L7.5 13H12L9.5 22L16.5 11H12Z%22 fill=%22url%28%23f%29%22 stroke=%22%23b45309%22 stroke-width=%22.35%22 stroke-linejoin=%22round%22/%3E%0A%3C/g%3E%3C/svg%3E") center/contain no-repeat!important;transform:none!important}
+.chbar.live.chb2 .chmid .chvs::before{left:-43px!important;right:auto!important}
+.chbar.live.chb2 .chmid .chvs::after{right:-43px!important;left:auto!important;transform:scaleX(-1)!important}
+
+/* ===== جولة الأبطال: تقليص المسافة الفارغة بين النتائج وشريط الدعم دون تغيير حجم المايكات ===== */
+.chbar.live.chb2 .chscore{padding:0!important;line-height:1.15!important;min-height:0!important;height:auto!important;margin-top:4px!important}
+.chbar.live.chb2 .chbt{margin-top:0!important}
 </style>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
 </head>
