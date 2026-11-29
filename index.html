@@ -205,6 +205,10 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 .host{display:flex;align-items:center;gap:10px;background:#1a1240cc;border:1px solid #5b4bc4;border-radius:22px;padding:8px 12px}
 .host b{font-size:14px}
 .rb{flex:none;width:38px;height:38px;border-radius:50%;border:1px solid #ffffff22;background:#1a1240cc;color:#fff;font-size:17px;cursor:pointer;padding:0}
+/* زر الدردشة داخل الألعاب: واضح بالكلمة والأيقونة وشارة الرسائل */
+.gcbtn{position:relative;width:auto!important;height:38px!important;padding:0 14px!important;border-radius:19px!important;display:inline-flex!important;align-items:center;gap:6px;font-size:15px!important;font-weight:900;color:#fff!important;background:linear-gradient(135deg,#6366f1,#a855f7)!important;border:2px solid #facc15!important;box-shadow:0 3px 10px #0f172a55;white-space:nowrap}
+.gcbtn::after{content:"دردشة";font-size:14px;font-weight:900}
+.gcbtn .bd{position:absolute;top:-7px;left:-7px;min-width:21px;height:21px;border-radius:11px;background:#ef4444;color:#fff;font-size:12px;line-height:21px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #0f172a}
 .crown{font-size:30px}
 .cinema{margin:12px 0 10px;border:0;border-radius:24px;padding:14px;color:#fff;font-weight:700;font-size:16px;background:linear-gradient(90deg,#7c3aed,#ec4899);cursor:pointer}
 .seatsg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;text-align:center}
@@ -562,6 +566,11 @@ button,a,.fb,.rb,.tile,.htile,.seat2,.room,.card,.nav button{touch-action:manipu
 .crsc{font-size:50px;font-weight:900;line-height:1.02;font-variant-numeric:tabular-nums;background:linear-gradient(180deg,#fff7c2 0%,#fbbf24 48%,#b45309 100%);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 2px 3px #0009)}
 .crts{font-size:30px!important;font-weight:900;color:#fbbf24!important;text-shadow:0 2px 4px #000!important;font-variant-numeric:tabular-nums}
 .crl{opacity:.8}
+/* فريقان 2 ضد 2: صورة صغيرة والاسم تحتها مباشرة */
+.crpls{gap:8px;flex-wrap:wrap;justify-content:center}
+.crpl{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:76px}
+.crpl .pav2{width:34px!important;height:34px!important;font-size:18px!important}
+.crpn{font-size:11px;font-weight:800;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:76px;text-shadow:0 1px 2px #000}
 .xog{perspective:700px}
 .xoc{background:linear-gradient(145deg,#3b4a6b,#1e293b);box-shadow:0 8px 14px #000a,inset 0 2px 0 #ffffff44,inset 0 -5px 8px #0008;display:flex;align-items:center;justify-content:center;transform:perspective(500px) rotateX(10deg);transition:transform .15s}
 .xoc:not(:disabled):active{transform:perspective(500px) rotateX(10deg) translateY(3px)}
@@ -6028,7 +6037,7 @@ function closeGame(){ if(unsubGame){ unsubGame(); unsubGame=null; } clearTimeout
 function openTable(id,kind){
   closeGame(); gtid=id; gkind=kind; lastRollN=null; LASTV={}; LB=null; domReset(); let lastSig=""; const o=el("div","ov"), p=el("div","gpanel gbox"); o.append(p); document.body.append(o); gameOv=o; vwStart();
   const draw=()=>{ p.innerHTML=""; p.classList.toggle("lpurp",kind==="ludo"); p.classList.toggle("gdom",kind==="domino"); p.classList.toggle("gcar",kind==="carrom"); p.classList.toggle("gsnk",kind==="snk"); p.append(el("div","pgrab"));
-    const h=el("div","gh"), x=el("button","rb","✕"); x.onclick=()=>{ if(cur&&cur.mode==="random"&&cur.status==="waiting"&&cur.host===uid) endTable(); else closeGame(); };
+    const h=el("div","gh"), x=el("button","rb","✕"); x.onclick=()=>{ if(cur&&cur.status==="waiting"&&cur.host===uid) endTable(); else closeGame(); };
     const ti=el("div","gh-t"); if(kind==="domino") ti.innerHTML=domMiniSvg()+" دومينو"; else ti.textContent=({ludo:"🎲 لودو",xo:"❌⭕ إكس أو",carrom:"🎯 كيرم",snk:"🐍 السلم والثعبان",bil:"🎱 البلياردو"})[kind]; h.append(ti,el("span","sp")); h.append(vwBtn()); if(GC.key) h.append(gcBtn()); h.append(x); p.append(h); const atx=el("div"); atx.id="atimer"; atx.style.cssText="text-align:center;font-weight:900;color:#fde68a;min-height:18px;margin:2px 0"; p.append(atx);
     const b=el("div","gbody"); p.append(b); if(kind==="ludo") drawLudo(b); else if(kind==="carrom") drawCarrom(b); else if(kind==="domino") drawDomino(b); else if(kind==="snk") drawSnk(b); else if(kind==="bil") drawBil(b); else drawXO(b); };
   gameRedraw=draw; p.append(el("p","mut","جارٍ التحميل…"));
@@ -6709,10 +6718,10 @@ function crSync(st){ cr.st=st; const my=crSeats(st).find(k=>st.players[k].uid===
   if(st.anim&&st.anim.seq>cr.seqDone){ cr.seqDone=st.anim.seq; if(st.anim.by===uid) crStartSim(st); else crReveal(st); }
   else if(!st.anim&&cr.sim&&cr.simSeq===st.seq){ cancelAnimationFrame(cr.raf); cr.sim=null; } else if(!st.anim&&cr.rev){ cancelAnimationFrame(cr.raf); cr.rev=null; }
   crRender(); }
-let GC={key:"",un:null,msgs:[],ids:null,open:false,unread:0,bot:false,cid:""};
+let GC={key:"",un:null,msgs:[],ids:null,open:false,unread:0,bot:false,cid:"",lb:[]};
 const GCQ=["👍","😂","🔥","😎","😡","👏","حظ سعيد 🍀","لعبة حلوة!","بسرعة 😅","يا للأسف","مبروك 🎉","جولة ثانية؟"], GCBOT=["😄","حظ سعيد! 🍀","لعبة حلوة 👌","سأفوز هذه المرة 😎","فكّر جيداً 🤔","ما شاء الله عليك 👏","هههه 😂"];
 function gcPlayers(st){ if(!st) return []; if(st.kind==="ludo") return Object.values(st.players||{}); if(st.kind==="xo") return [st.X,st.O].filter(Boolean); return Object.values(st.players||{}).filter(Boolean); }
-function gcStop(){ try{ if(GC.un) GC.un(); }catch(e){} GC={key:"",un:null,msgs:[],ids:null,open:false,unread:0,bot:false,cid:""}; if(gameOv) gameOv.querySelectorAll(".gchat,.gchb").forEach(x=>x.remove()); }
+function gcStop(){ try{ if(GC.un) GC.un(); }catch(e){} GC={key:"",un:null,msgs:[],ids:null,open:false,unread:0,bot:false,cid:"",lb:[]}; if(gameOv) gameOv.querySelectorAll(".gchat,.gchb").forEach(x=>x.remove()); }
 function gcSubscribe(){ if(GC.un) return; GC.cid="g"+gtid; GC.ids=null;
   try{ GC.un=db.collection("dms/"+GC.cid+"/msgs").orderBy("t","desc").limit(80).onSnapshot(sn=>{ const docs=sn.docs.slice().reverse(), fresh=[]; GC.msgs=docs.map(d=>d.data());
       if(GC.ids===null) GC.ids=new Set(docs.map(d=>d.id)); else docs.forEach(d=>{ if(!GC.ids.has(d.id)){ GC.ids.add(d.id); const m=d.data(); if(m.from!==uid) fresh.push(m); } });
@@ -6739,17 +6748,17 @@ function gcSetup(st){
   if(!st||st.status==="waiting"||!gameOv){ if(GC.key) gcStop(); return; }
   const pls=gcPlayers(st), isP=pls.some(q=>q&&q.uid===uid);
   const hum=[...new Set(pls.map(q=>q.uid).filter(u=>u&&u!=="bot"))], key="g"+gtid, bot=hum.length<2;
-  if(!isP&&bot){ if(GC.key) gcStop(); return; }
   if(GC.key!==key){ gcStop(); GC.key=key; }
-  GC.bot=bot;
-  if(!bot) gcSubscribe();
-  else if(GC.un){ try{ GC.un(); }catch(e){} GC.un=null; GC.msgs=[]; GC.ids=null; }
+  // الشات المشترك للطاولة: اللاعبون والمشاهدون يقرؤون ويرسلون. ردود الكمبيوتر محلية للاعب فقط.
+  GC.bot=bot&&isP;
+  if(!GC.un) gcSubscribe();
 }
 function gcBtn(){ const b=el("button","rb gcbtn","💬"); if(GC.unread) b.append(el("span","bd",String(GC.unread))); b.onclick=()=>{ if(GC.open) gcClose(); else gcOpen(); }; return b; }
 function gcClose(){ GC.open=false; if(gameOv) gameOv.querySelectorAll(".gchat").forEach(x=>x.remove()); }
 function gcRenderList(){ const ls=gameOv&&gameOv.querySelector(".gch-l"); if(!ls) return; ls.innerHTML="";
-  if(!GC.msgs.length) ls.append(el("p","mut",GC.bot?"اكتب شيئاً للكمبيوتر 😄":"ابدأ المحادثة مع اللاعبين 👋"));
-  GC.msgs.forEach(m=>{ const d=el("div","gch-m"+(m.from===uid?" me":"")); if(m.from!==uid) d.append(el("small",null,m.name||"")); d.append(document.createTextNode(m.text)); ls.append(d); }); ls.scrollTop=ls.scrollHeight; }
+  const all=GC.msgs.concat(GC.lb||[]).sort((a,b)=>(a.t||0)-(b.t||0));
+  if(!all.length) ls.append(el("p","mut",GC.bot?"اكتب شيئاً للكمبيوتر 😄":"ابدأ المحادثة مع اللاعبين 👋"));
+  all.forEach(m=>{ const d=el("div","gch-m"+(m.from===uid?" me":"")); if(m.from!==uid) d.append(el("small",null,m.name||"")); d.append(document.createTextNode(m.text)); ls.append(d); }); ls.scrollTop=ls.scrollHeight; }
 function gcOpen(){ if(!gameOv||!GC.key) return; GC.open=true; GC.unread=0; gameOv.querySelectorAll(".gchb,.gchat").forEach(x=>x.remove()); document.querySelectorAll(".gcbtn .bd").forEach(x=>x.remove());
   const pn=el("div","gchat"), hd=el("div","gch-h"), cl=el("button","rb","✕"); cl.onclick=gcClose; hd.append(el("b",null,"💬 دردشة اللعبة"),el("span","sp"),cl);
   const ls=el("div","gch-l"), q=el("div","gch-q"); GCQ.forEach(t=>{ const c=el("button",null,t); c.onclick=()=>gcSend(t); q.append(c); });
@@ -6761,8 +6770,9 @@ function gcIncoming(m,n){ if(GC.open){ try{ bell(988,.2,.04); }catch(e){} return
   if(!gameOv) return; gameOv.querySelectorAll(".gchb").forEach(x=>x.remove()); const d=el("div","gchb"); d.append(el("b",null,(m.name||"")+": "),document.createTextNode(m.text)); d.onclick=gcOpen; gameOv.append(d);
   setTimeout(()=>d.classList.add("out"),3200); setTimeout(()=>d.remove(),3700); try{ bell(988,.25,.05); }catch(e){} }
 async function gcSend(text){ text=String(text||"").trim().slice(0,140); if(!text||!GC.key) return; const m={from:uid,name:prof.name,text:text,t:Date.now()};
-  if(GC.bot){ GC.msgs.push(m); gcRenderList(); const rp=GCBOT[Math.floor(Math.random()*GCBOT.length)], key=GC.key;
-    setTimeout(()=>{ if(GC.key!==key||!GC.bot) return; const b={from:"bot",name:"الكمبيوتر",text:rp,t:Date.now()}; GC.msgs.push(b); if(GC.open) gcRenderList(); else gcIncoming(b,1); },1200+Math.random()*1400); return; }
+  if(GC.bot){ const rp=GCBOT[Math.floor(Math.random()*GCBOT.length)], key=GC.key;
+    try{ await db.collection("dms/"+GC.cid+"/msgs").add(m); }catch(e){ toast("تعذّر إرسال الرسالة: "+(e.code||e.message||"")); }
+    setTimeout(()=>{ if(GC.key!==key||!GC.bot) return; const b={from:"bot",name:"الكمبيوتر",text:rp,t:Date.now()}; GC.lb=(GC.lb||[]).concat(b); if(GC.open) gcRenderList(); else gcIncoming(b,1); },1200+Math.random()*1400); return; }
   try{ await db.collection("dms/"+GC.cid+"/msgs").add(m); }catch(e){ toast("تعذّر إرسال الرسالة: "+(e.code||e.message||"")); } }
 function crReveal(st){ cr.rev={t0:performance.now(),a:st.anim}; cr.osx=st.anim.sx; cancelAnimationFrame(cr.raf); beep(520,380,.05,.07); const sq=st.anim.seq;
   const loop=()=>{ if(!cr.rev) return; crRender(); if(performance.now()-cr.rev.t0>=950){ cr.rev=null; const s=cr.st; if(s&&s.anim&&s.anim.seq===sq) crStartSim(s); else crRender(); } else cr.raf=requestAnimationFrame(loop); };
@@ -6809,7 +6819,7 @@ function crRender(){
   c.strokeStyle="#5b2a10"; c.lineWidth=4; c.strokeRect(m,m,S-2*m,S-2*m);
   const fi=m+26; c.drawImage(crWood(),fi,fi,S-2*fi,S-2*fi,fi,fi,S-2*fi,S-2*fi);
   c.strokeStyle="rgba(30,15,5,.75)"; c.lineWidth=2; c.strokeRect(fi,fi,S-2*fi,S-2*fi);
-  if(isTeamMode(st)){ const seats=[["A",.3,.954],["C",.7,.954],["B",.3,.046],["D",.7,.046]]; c.save(); c.font="bold 17px sans-serif"; c.textAlign="center"; c.textBaseline="middle";
+  if(isTeamMode(st)){ const seats=[["A",.3,.954],["C",.7,.954],["B",.3,.046],["D",.7,.046]]; c.save(); c.font="bold 24px sans-serif"; c.textAlign="center"; c.textBaseline="middle";
     seats.forEach(([k,xn,yn])=>{ const pl=st.players[k]; if(!pl) return; const on=st.turn===k&&st.status==="playing"; const nm=(on?"▶ ":"")+String(pl.name||"").slice(0,10); const px=X(xn), py=Y(yn);
       c.lineWidth=4; c.lineJoin="round"; c.strokeStyle="rgba(60,30,8,.8)"; c.strokeText(nm,px,py); c.fillStyle=on?"#fde047":"#fff7e6"; c.fillText(nm,px,py); }); c.restore(); }
   // red rails between the pockets, with round ends
@@ -6877,8 +6887,9 @@ function drawCarrom(b){
   crEnsure(); crSync(st);
   const cnt=t=>st.pieces.filter(q=>q.t===t).length, bar=el("div","lbar");
   if(isTeamMode(st)) ["A","B"].forEach(sd=>{ const mem=crTeam(st,sd), d=el("div","lpl crp"+(mem.includes(st.turn)&&st.status==="playing"?" on":"")); d.style.borderColor=sd==="A"?"#fbbf24":"#22d3ee";
-    const row=el("div","crteam"); mem.forEach(k=>row.append(ptag(st.players[k],22))); const pc=el("span","crpc "+(sd==="A"?"w":"b")), rowS=el("div","crrow"); rowS.append(pc,el("small","crl","النقاط"));
-    d.append(row,el("small","crl",mem.map(k=>st.players[k].name).join(" + ")),rowS,el("div","crsc",String((st.score||{})[sd]||0)),el("small",null,"القطع المتبقية: "+cnt(sd==="A"?"w":"b"))); bar.append(d); }); else
+    const row=el("div","crteam crpls"); mem.forEach(k=>{ const pl=st.players[k], cc=el("div","crpl"), pp=PROFS[pl.uid]||{}, av=el("span","pav2"); setAv(av,pl.emoji||pp.emoji||"👤",pp.photo); cc.append(av, el("small","crpn",pl.name||"")); row.append(cc); });
+    const pc=el("span","crpc "+(sd==="A"?"w":"b")), rowS=el("div","crrow"); rowS.append(pc,el("small","crl","النقاط"));
+    d.append(row,rowS,el("div","crsc",String((st.score||{})[sd]||0)),el("small",null,"القطع المتبقية: "+cnt(sd==="A"?"w":"b"))); bar.append(d); }); else
   [["A","⚪","#fbbf24"],["B","⚫","#22d3ee"]].forEach(([k,ic,col])=>{ const pl=st.players[k], d=el("div","lpl crp"+(st.turn===k&&st.status==="playing"?" on":"")); d.style.borderColor=col;
     const nb=el("div","crsc",String((st.score||{})[k]||0)); const pc=el("span","crpc "+(k==="A"?"w":"b")), rowS=el("div","crrow"); rowS.append(pc,el("small","crl","النقاط")); d.append(ptag(pl,26),rowS,nb,el("small",null,"القطع المتبقية: "+cnt(k==="A"?"w":"b"))); bar.append(d); });
   const wrap=el("div","crwrap"); wrap.append(cr.cv);
@@ -6964,7 +6975,7 @@ a.append(g,el("div","sh2","🟢 مباريات مفتوحة")); const L=el("div"
 function drawTables(){
   const L=document.getElementById("tlist"); if(!L) return; L.innerHTML=""; const now=Date.now();
   const mem=t=>t.host===uid||tHas(t,uid);
-  const vis=t=>{ if(t.status==="done"||now-(t.created||0)>=6*3600e3) return false; if(mem(t)) return true; if(t.mode==="bot") return false;
+  const vis=t=>{ if(t.status==="done"||now-(t.created||0)>=6*3600e3) return false; if(mem(t)) return true; if(t.status==="playing") return true; if(t.mode==="bot") return false;
     if(t.mode==="random") return t.status==="playing"&&tHumans(t)>=2; if(t.mode==="friends"||t.mode==="fteam"){ if(t.status==="waiting") return !!(t.inv&&t.inv[uid]); return t.status==="playing"&&tHumans(t)>=2&&tPlayers(t).some(q=>q&&q.uid!=="bot"&&FR.some(f=>f.uid===q.uid)); } return true; };
   const list=TBL.filter(vis);
   if(!list.length) L.append(el("p","mut","لا توجد مباريات مفتوحة الآن — اختر لعبة وابدأ!"));
