@@ -2146,8 +2146,31 @@ html body .chbar.live.chb2 .chfire{font-size:0!important;width:30px!important;he
 html body .chbar.live.chb2 .chfire::before,html body .chbar.live.chb2 .chfire::after{content:"";position:absolute;left:50%;bottom:0;transform-origin:50% 100%;pointer-events:none}
 html body .chbar.live.chb2 .chfire::before{width:28px;height:40px;margin-left:-14px;border-radius:50% 50% 45% 45% / 70% 70% 30% 30%;background:linear-gradient(180deg,#fde047 0%,#fb923c 45%,#dc2626 100%);filter:drop-shadow(0 0 6px #fb923caa);animation:chflameOuter .85s ease-in-out infinite alternate}
 html body .chbar.live.chb2 .chfire::after{width:14px;height:24px;margin-left:-7px;bottom:2px;border-radius:50% 50% 45% 45% / 70% 70% 30% 30%;background:radial-gradient(circle at 50% 70%,#fff7c2,#fde047 60%,#f59e0b00 100%);animation:chflameCore .42s ease-in-out infinite alternate}
+/* البرقان: عنصران حقيقيان داخل وسط البطاقة، واحد لكل جهة */
+html body .chbar.live.chb2 .chbolt{display:block!important;position:absolute!important;top:12px!important;width:22px!important;height:46px!important;margin:0!important;pointer-events:none!important;z-index:30!important;background:linear-gradient(180deg,#fff7ad 0%,#facc15 55%,#f59e0b 100%)!important;clip-path:polygon(62% 0,8% 58%,44% 58%,30% 100%,92% 40%,56% 40%,78% 0)!important;filter:drop-shadow(0 0 5px #facc15cc)!important}
+html body .chbar.live.chb2 .chbolt.l{left:-30px!important;right:auto!important;transform:rotate(-18deg)!important}
+html body .chbar.live.chb2 .chbolt.r{right:-30px!important;left:auto!important;transform:rotate(18deg)!important}
+html body .chbar.live.chb2 .chmid .chvs::before,html body .chbar.live.chb2 .chmid .chvs::after{display:none!important}
+html body .chbar.live.chb2{padding-top:34px!important}
 @keyframes chflameOuter{0%{transform:scale(1,1) skewX(-5deg)}25%{transform:scale(.92,1.1) skewX(4deg)}50%{transform:scale(1.05,.94) skewX(-7deg)}75%{transform:scale(.95,1.12) skewX(6deg)}100%{transform:scale(1.02,.98) skewX(-2deg)}}
 @keyframes chflameCore{0%{transform:scale(1,1) skewX(3deg)}50%{transform:scale(.85,1.18) skewX(-4deg)}100%{transform:scale(1.1,.9) skewX(2deg)}}
+/* ===== تصغير بطاقات الألعاب: حجم الأيقونة قريب من الصورة داخلها، ليظهر قسم المباريات المفتوحة دون سحب الشاشة ===== */
+html body .gcard.t0,html body .gcard.t1,html body .gcard.t2{aspect-ratio:auto!important;height:auto!important;min-height:0!important;border-radius:16px!important}
+html body .gcard .gart{height:auto!important;min-height:0!important;padding:10px 0 4px!important}
+html body .gcard .gimg{width:84px!important;height:84px!important}
+html body .gcard .gname{font-size:22px!important;margin:2px 0 6px!important;line-height:1.1!important}
+html body .gcard .gart .g3d{font-size:44px!important}
+html body .ghub{gap:10px!important;grid-template-columns:repeat(3,minmax(0,1fr))!important}
+html body .ghub .gcardhub:nth-child(3){grid-column:auto!important}
+html body .gcardhub .gname{font-size:17px!important;white-space:normal!important}
+html body .gcardhub{padding:10px 8px!important;border-radius:20px!important}
+html body .gcardhub .gi{width:66px!important;height:66px!important;margin:0 auto 2px!important}
+html body .gcardhub .gi img{width:66px!important;height:66px!important}
+html body .gcardhub .gname{font-size:20px!important;line-height:1.1!important;margin:0!important}
+html body .gcardhub small{margin-bottom:4px!important;font-size:12px!important}
+/* أزرار قائمة المباريات: أحمر للانضمام، وأزرق للمشاهدة والمتابعة */
+html body #tlist .btn.jn{background:linear-gradient(135deg,#dc2626,#ef4444)!important;color:#fff!important;border:0!important}
+html body #tlist .btn.wt{background:linear-gradient(135deg,#1d4ed8,#38bdf8)!important;color:#fff!important;border:0!important}
 </style>
 <link rel="stylesheet" media="print" onload="this.media='all'" href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&display=swap">
 </head>
@@ -7003,8 +7026,10 @@ function drawTables(){
   list.forEach(t=>{ const mine=mem(t), r=el("div","card room"), av=el("div","av gav"); av.innerHTML=gameIcon(t.kind);
     const n=tHumans(t), x=el("div"); x.style.flex="1"; const hb=el("b",null,(GAME_NAME[t.kind]||"لعبة")+" — "); hb.append(ptag({uid:t.host,name:t.hostName||"",emoji:"👤"},22));
     const MODE={bot:"ضد الكمبيوتر",friends:"مع الأصدقاء",random:"عشوائي",team:"2 ضد 2",fteam:"2 ضد 2 مع الأصدقاء"}[t.mode]||"";
-    x.append(hb,el("div","mut",(t.status==="waiting"?"بانتظار اللاعبين ("+n+")":(n>1?"جارية — "+n+" لاعبين":"جارية"))+(MODE?" • "+MODE:"")));
-    const b=el("button","btn",mine?"متابعة":(t.status==="waiting"?"انضم":"شاهد")); b.onclick=()=>openTable(t.id,t.kind); r.append(av,x,b); L.append(r); });
+    const pl=tPlayers(t).filter(Boolean), nms=pl.map(q=>q.uid==="bot"?"الكمبيوتر":(q.name||"لاعب")).join(" و ")||"—";
+    const sub=t.status==="waiting"?nms+" بانتظار لاعبين آخرين":nms+(pl.length===2?" يلعبان":" يلعبون");
+    x.append(hb,el("div","mut",sub+(MODE?" • "+MODE:"")));
+    const b=el("button","btn "+(!mine&&t.status==="waiting"?"jn":"wt"),mine?"متابعة":(t.status==="waiting"?"انضم":"شاهد")); b.onclick=()=>openTable(t.id,t.kind); r.append(av,x,b); L.append(r); });
 }
 
 /* ---- mode sheet: three distinctive buttons ---- */
@@ -7442,7 +7467,7 @@ function chRender(b,cc,v){
   const lead=A>B?"a":B>A?"b":"t", prev=b.dataset.lead; const changed=!!prev&&prev!=="t"&&prev!==lead; b.dataset.lead=lead;
   if(!b._r||!b.contains(b._r.top)){
     b.className="chbar live chb2"; b.innerHTML="";
-    const top=el("div","chtop2"), mid=el("div","chmid"), tm=el("div","cht",t), vs=el("div","chvs","VS"); mid.append(vs,tm);
+    const top=el("div","chtop2"), mid=el("div","chmid"), tm=el("div","cht",t), vs=el("div","chvs","VS"), bl=el("span","chbolt l"), br=el("span","chbolt r"); mid.append(vs,tm,bl,br);
     const sa=chSide(cc.a,A,"l"), sb=chSide(cc.b,B,"r"); top.append(sa,mid,sb);
     const bt=el("div","chbt"), fa=el("div","chfa"), fb=el("div","chfb"), sh=el("div","chshine"), la=el("span","chlab l",""), lb=el("span","chlab r",""), fire=el("div","chfire","🔥");
     bt.append(fa,fb,sh,la,lb,fire);
