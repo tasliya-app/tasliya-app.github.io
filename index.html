@@ -1117,8 +1117,10 @@ button,a,.fb,.rb,.tile,.htile,.seat2,.room,.card,.nav button{touch-action:manipu
 /* ---- friends picker ---- */
 .gfp{background:#ffffff0d;border:1px solid #ffffff22;border-radius:18px;padding:10px 10px 6px;margin:0 0 12px}
 .gfp-h{font-family:WsmGame,Cairo,system-ui,sans-serif;font-size:23px;line-height:1.2;margin:0 2px 8px;color:#e9d5ff}
-.gfp-row{display:flex;gap:9px;overflow-x:auto;padding:2px 2px 8px;scrollbar-width:thin}
+.gfp-row{display:flex;gap:9px;overflow-x:auto;padding:12px 4px 8px;scrollbar-width:thin}
 .gfp-c{flex:none;width:84px;border:1.5px solid #ffffff2e;border-radius:16px;background:linear-gradient(160deg,#2a2166,#140f3a);color:#fff;padding:8px 4px 7px;text-align:center;cursor:pointer;font-family:inherit;-webkit-tap-highlight-color:transparent}
+.gfp-w{position:relative;flex:none}
+.gfp-x{position:absolute;top:-8px;right:-7px;z-index:3;width:24px;height:24px;border-radius:50%;border:2px solid #fff;background:#ef4444;color:#fff;font:800 13px/1 system-ui,sans-serif;display:grid;place-items:center;padding:0;cursor:pointer;box-shadow:0 2px 6px #0008}
 .gfp-c:active{transform:scale(.95)}
 .gfp-c.on{border-color:#34d399;background:linear-gradient(160deg,#065f46,#052e2b)}
 .gfp-av{display:flex;align-items:center;justify-content:center;width:44px;height:44px;margin:0 auto 4px;border-radius:50%;background:var(--pri);font-size:22px;overflow:hidden}
@@ -2187,14 +2189,18 @@ html body #tlist .btn.wt{background:linear-gradient(135deg,#1d4ed8,#38bdf8)!impo
 <body>
 <script>
 (function(){
+  function dbgOK(){ try{ return !!(window.OWNER_BASE||window.IS_SUPER||(typeof OWNER!=="undefined"&&OWNER)); }catch(e){ return false; } }
   function showErr(m){
     try{
+      if(!dbgOK()) return;
       var d=document.getElementById("errbox");
       if(!d){ d=document.createElement("div"); d.id="errbox";
         d.style.cssText="position:fixed;left:8px;right:8px;bottom:8px;z-index:2147483647;background:#7f1d1d;color:#fff;padding:10px;border-radius:10px;font:12px sans-serif;direction:ltr;text-align:left;word-break:break-word;max-height:40vh;overflow:auto";
-        d.onclick=function(){ d.remove(); };
         (document.body||document.documentElement).appendChild(d); }
-      d.textContent="Error: "+String(m).slice(0,400)+"  (tap to close)";
+      d.textContent="";
+      var xb=document.createElement("button"); xb.textContent="✕"; xb.style.cssText="float:right;margin:0 0 6px 8px;background:#fff;color:#7f1d1d;border:0;border-radius:50%;width:26px;height:26px;font:800 14px/1 sans-serif;padding:0;cursor:pointer";
+      xb.onclick=function(e){ e.stopPropagation(); d.remove(); };
+      d.appendChild(xb); d.appendChild(document.createTextNode("Error: "+String(m).slice(0,400)));
     }catch(_){}
   }
   window.addEventListener("error",function(e){ if(e&&e.message) showErr(e.message+(e.lineno?" @"+e.lineno:"")); });
@@ -2239,8 +2245,11 @@ html body #tlist .btn.wt{background:linear-gradient(135deg,#1d4ed8,#38bdf8)!impo
     try{
       if(!isOwnerNow()) return;
       shown.push(String(msg).slice(0,300)); if(shown.length>4) shown.shift();
-      if(!box){ box=document.createElement("div"); box.style.cssText="position:fixed;left:6px;right:6px;bottom:64px;z-index:99999;background:#b91c1c;color:#fff;font:12px/1.5 monospace;padding:6px 8px;border-radius:8px;max-height:30vh;overflow:auto;direction:ltr;text-align:left;box-shadow:0 2px 8px #000"; box.onclick=function(){ box.remove(); box=null; shown=[]; }; document.body.appendChild(box); }
-      box.textContent=shown.join("\n---\n");
+      if(!box){ box=document.createElement("div"); box.style.cssText="position:fixed;left:6px;right:6px;bottom:64px;z-index:99999;background:#b91c1c;color:#fff;font:12px/1.5 monospace;padding:6px 8px;border-radius:8px;max-height:30vh;overflow:auto;direction:ltr;text-align:left;box-shadow:0 2px 8px #000"; document.body.appendChild(box); }
+      box.textContent="";
+      var xb2=document.createElement("button"); xb2.textContent="✕"; xb2.style.cssText="float:right;margin:0 0 6px 8px;background:#fff;color:#b91c1c;border:0;border-radius:50%;width:26px;height:26px;font:800 14px/1 sans-serif;padding:0;cursor:pointer";
+      xb2.onclick=function(){ shown=[]; if(box){ box.remove(); box=null; } };
+      box.appendChild(xb2); box.appendChild(document.createTextNode(shown.join("\n---\n")));
     }catch(e){}
   }
   window.addEventListener("error",function(e){ show("ERR: "+(e.message||"")+" @ "+String(e.filename||"").split("/").pop()+":"+(e.lineno||"")); });
@@ -6676,7 +6685,7 @@ function carromResolve(st,S){
   return n;
 }
 function carromBot(st){
-  const me=st.turn, mine=me==="A"?"w":"b", sy=me==="A"?.85:.15, dir=me==="A"?-1:1, cand=[];
+  const me=st.turn, mside=crSide(me), mine=mside==="A"?"w":"b", sy=mside==="A"?.85:.15, dir=mside==="A"?-1:1, cand=[];
   const targets=st.pieces.filter(q=>q.t===mine||q.t==="q");
   for(let sx=.25;sx<=.751;sx+=.1) targets.forEach(q=>CR_POCK.forEach(pk=>{
     const dx=pk[0]-q.x, dy=pk[1]-q.y, d=Math.hypot(dx,dy)||1, gx=q.x-dx/d*(CR_R+CR_SR), gy=q.y-dy/d*(CR_R+CR_SR), ax=gx-sx, ay=gy-sy, ang=Math.atan2(ay,ax);
@@ -6834,7 +6843,8 @@ async function gcSend(text){ text=String(text||"").trim().slice(0,140); if(!text
     setTimeout(()=>{ if(GC.key!==key||!GC.bot) return; const b={from:"bot",name:"الكمبيوتر",text:rp,t:Date.now()}; GC.lb=(GC.lb||[]).concat(b); if(GC.open) gcRenderList(); else gcIncoming(b,1); },1200+Math.random()*1400); return; }
   try{ await db.collection("dms/"+GC.cid+"/msgs").add(m); }catch(e){ toast("تعذّر إرسال الرسالة: "+(e.code||e.message||"")); } }
 function crReveal(st){ cr.rev={t0:performance.now(),a:st.anim}; cr.osx=st.anim.sx; cancelAnimationFrame(cr.raf); beep(520,380,.05,.07); const sq=st.anim.seq;
-  const loop=()=>{ if(!cr.rev) return; crRender(); if(performance.now()-cr.rev.t0>=950){ cr.rev=null; const s=cr.st; if(s&&s.anim&&s.anim.seq===sq) crStartSim(s); else crRender(); } else cr.raf=requestAnimationFrame(loop); };
+  const t0r=cr.rev.t0;
+  const loop=()=>{ if(!cr.rev) return; crRender(); if(!cr.rev) return; if(performance.now()-t0r>=950){ cr.rev=null; const s=cr.st; if(s&&s.anim&&s.anim.seq===sq) crStartSim(s); else crRender(); } else cr.raf=requestAnimationFrame(loop); };
   cr.raf=requestAnimationFrame(loop); }
 function crDisc(c,x,y,r,t,o){ o=o||{}; const sh=o.sh==null?1:o.sh; c.save(); c.globalAlpha=o.al==null?1:o.al;
   c.beginPath(); c.ellipse(x+r*.2*sh,y+r*.3*sh,r*1.04,r*.92,0,0,6.283); c.fillStyle="rgba(0,0,0,"+(.34*sh)+")"; c.fill();
@@ -6918,7 +6928,7 @@ function crRender(){
   if(cr.sim) cr.sim.p.forEach(a=>{ if(!a.out||a.fs==null||a.t==="s") return; const u=(cr.sim.steps-a.fs)/FALL; if(u>=1) return; const e=u*u*(3-2*u), px=a.fx+(a.fk[0]-a.fx)*e, py=a.fy+(a.fk[1]-a.fy)*e; crDisc(c,X(px),Y(py),a.r*S*(1-.8*e),a.t,{al:1-.35*e,sh:1-e}); });
   const list=cr.sim?cr.sim.p.filter(a=>!a.out):st.pieces.map(q=>({x:q.x,y:q.y,r:CR_R,t:q.t}));
   list.forEach(a=>crDisc(c,X(a.x),Y(a.y),a.r*S,a.t));
-  const sy=st.turn==="A"?.85:.15;
+  const sy=crSide(st.turn)==="A"?.85:.15;
   if(!cr.sim&&st.status==="playing"){
     const aimLine=(sx,ang,pow,pull)=>{ const x0=X(sx), y0=Y(sy), ff=f?-1:1, dx=Math.cos(ang)*ff, dy=Math.sin(ang)*ff, L=(.12+pow*.5)*S;
       if(pull){ c.strokeStyle="rgba(239,68,68,.9)"; c.lineWidth=5; c.lineCap="round"; c.beginPath(); c.moveTo(x0,y0); c.lineTo(x0-dx*pull,y0-dy*pull); c.stroke(); }
@@ -6927,7 +6937,8 @@ function crRender(){
       crDisc(c,X(sx),Y(sy),CR_SR*S,"s"); if(ms>=320){ const u2=Math.min(1,(ms-320)/520); aimLine(a.sx,a.ang,a.pow*Math.min(1,u2*1.4),a.pow*.28*S*Math.min(1,u2*1.5)); } }
     else if(!st.anim){ const mine=crCanShoot(), sx=mine?cr.sx:(cr.osx==null?.5:cr.osx);
       if(!mine){ const pu=.5+.5*Math.sin(performance.now()/260); c.beginPath(); c.arc(X(sx),Y(sy),CR_SR*S*(1.5+.18*pu),0,6.283); c.lineWidth=3; c.strokeStyle="rgba(253,224,71,"+(.35+.4*pu)+")"; c.stroke(); }
-      if(cr.back){ const u=Math.min(1,(performance.now()-cr.back.t0)/420), e=1-Math.pow(1-u,3), B=cr.back;
+      const B=cr.back;
+      if(B){ const u=Math.min(1,(performance.now()-B.t0)/420), e=1-Math.pow(1-u,3);
         crDisc(c,X(B.fx+(sx-B.fx)*e),Y(B.fy+(sy-B.fy)*e),CR_SR*S,"s"); if(u>=1) cr.back=null; }
       else crDisc(c,X(sx),Y(sy),CR_SR*S,"s");
       const a=(mine&&cr.drag)?crAim():null;
@@ -7023,6 +7034,7 @@ function seatSecond(s,pl){            /* opponent takes the 2nd seat and the mat
   return s; }
 function joinInto(s,pl){              /* a human joins a waiting table; false when no seat is free */
   if(!s||s.status!=="waiting") return false;
+  if((s.mode==="friends"||s.mode==="fteam")&&!(s.inv&&s.inv[pl.uid])) return false; /* دعوة ملغاة أو غير موجودة */
   if(s.kind==="ludo"){ const c=COLORS.find(x=>!s.players[x]); if(!c) return false; s.players[c]=pl; return true; }
   if(s.kind==="carrom"&&isTeamMode(s)){ let k; if(s.mode==="fteam"){ const w=s.inv&&s.inv[pl.uid]; if(typeof w!=="string"||s.players[w]) return false; k=w; } else k=["B","C","D"].find(x=>!s.players[x]); if(!k) return false; s.players[k]=pl; if(crSeats(s).length===4){ s.status="playing"; s.tAt=Date.now(); } return true; }
   if(s.kind==="xo"){ if(s.O) return false; } else if(s.players.B) return false;
@@ -7150,7 +7162,14 @@ function waitMode(b,st){
   return false; }
 
 /* ---- friends 2v2: first invitee = teammate, next two = opponents ---- */
+let GFP_SX=0;
+function gfpKeep(row){ row.addEventListener("scroll",()=>{ GFP_SX=row.scrollLeft; },{passive:true}); }
 const FT_SEATS=["C","B","D"];
+function gfpRow(row,c,f,sent){ const w=el("div","gfp-w"); w.append(c);
+  if(sent){ const x=el("button","gfp-x","✕"); x.type="button"; x.title="إلغاء الدعوة"; x.onclick=e=>{ e.stopPropagation(); uninviteFriend(f); }; w.append(x); }
+  row.append(w); }
+async function uninviteFriend(f){ const st=cur; if(!st||st.status!=="waiting"||st.host!==uid||!gtid) return;
+  try{ await db.doc("tables/"+gtid).update({["inv."+f.uid]:null}); toast("أُلغيت الدعوة — يمكنك اختيار شخص آخر"); }catch(e){ toast("تعذّر إلغاء الدعوة"); } }
 function friendTeamPicker(b,st){
   const box=el("div","gfp"); box.append(el("div","gfp-h","👥 اختر زميلك أولاً ثم الخصمين"));
   const inv=st.inv||{}, taken=Object.values(inv).filter(v=>typeof v==="string").length;
@@ -7159,12 +7178,13 @@ function friendTeamPicker(b,st){
   const row=el("div","gfp-row"); FR.forEach(f=>{ const pp=PROFS[f.uid]||{}, c=el("button","gfp-c"), av=el("span","gfp-av"); c.type="button"; setAv(av,pp.emoji||f.emoji||"👤",pp.photo);
     const seat=inv[f.uid], sent=typeof seat==="string"; if(sent) c.classList.add("on");
     c.append(av,el("span","gfp-n",pp.name||f.name||"صديق"),el("span","gfp-s",sent?(seat==="C"?"✓ زميل":"✓ خصم"):(taken<3?"＋ ادعُ":"—")));
-    c.disabled=sent||taken>=3; c.onclick=()=>inviteFriendTeam(f); row.append(c); });
-  box.append(row); b.append(box); }
+    c.disabled=sent||taken>=3; c.onclick=()=>inviteFriendTeam(f); gfpRow(row,c,f,sent); });
+  box.append(row); b.append(box); gfpKeep(row); row.scrollLeft=GFP_SX; }
 async function inviteFriendTeam(f){ const st=cur; if(!st||st.status!=="waiting"||st.host!==uid||st.mode!=="fteam") return;
   const inv=st.inv||{}, taken=Object.values(inv).filter(v=>typeof v==="string").length;
   if(taken>=3) return toast("اكتمل الفريق"); if(typeof inv[f.uid]==="string") return;
-  const seat=FT_SEATS[taken];
+  const used=Object.values(inv).filter(v=>typeof v==="string"); const seat=FT_SEATS.find(x=>!used.includes(x));
+  if(!seat) return toast("اكتمل الفريق");
   await notify(f.uid,"ginv",prof.name+" يدعوك للعب 2 ضد 2 في "+GAME_NAME[st.kind],{tid:gtid,kind:st.kind,game:GAME_NAME[st.kind]},"ginv_"+gtid);
   try{ await db.doc("tables/"+gtid).update({["inv."+f.uid]:seat}); }catch(e){}
   toast("تم إرسال الدعوة ✓"); }
@@ -7174,8 +7194,8 @@ function friendPicker(b,st){
   if(!FR.length){ box.append(el("p","mut","لا يوجد أصدقاء في قائمتك بعد. أضف أصدقاء من تبويب «الأصدقاء» ثم عُد.")); b.append(box); return; }
   const row=el("div","gfp-row"); FR.forEach(f=>{ const pp=PROFS[f.uid]||{}, c=el("button","gfp-c"), av=el("span","gfp-av"); c.type="button"; c.dataset.uid=f.uid; setAv(av,pp.emoji||f.emoji||"👤",pp.photo);
     const sent=!!(st.inv&&st.inv[f.uid]); if(sent) c.classList.add("on");
-    c.append(av,el("span","gfp-n",pp.name||f.name||"صديق"),el("span","gfp-s",sent?"✓ تمت الدعوة":"＋ ادعُ")); c.onclick=()=>inviteFriend(f,c); row.append(c); });
-  box.append(row); b.append(box); }
+    c.append(av,el("span","gfp-n",pp.name||f.name||"صديق"),el("span","gfp-s",sent?"✓ تمت الدعوة":"＋ ادعُ")); c.onclick=()=>inviteFriend(f,c); gfpRow(row,c,f,sent); });
+  box.append(row); b.append(box); gfpKeep(row); row.scrollLeft=GFP_SX; }
 async function inviteFriend(f,c){ const st=cur; if(!st||st.status!=="waiting"||st.host!==uid) return; const s=c&&c.querySelector(".gfp-s"); if(s) s.textContent="…";
   await notify(f.uid,"ginv",prof.name+" يدعوك للعب "+GAME_NAME[st.kind],{tid:gtid,kind:st.kind,game:GAME_NAME[st.kind]},"ginv_"+gtid);
   try{ await db.doc("tables/"+gtid).update({["inv."+f.uid]:Date.now()}); }catch(e){}
