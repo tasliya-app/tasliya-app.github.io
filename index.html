@@ -211,11 +211,14 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 .gcbtn .bd{position:absolute;top:-7px;left:-7px;min-width:21px;height:21px;border-radius:11px;background:#ef4444;color:#fff;font-size:12px;line-height:21px;text-align:center;padding:0 5px;box-shadow:0 0 0 2px #0f172a}
 .crown{font-size:30px}
 .cinema{margin:12px 0 10px;border:0;border-radius:24px;padding:14px;color:#fff;font-weight:700;font-size:16px;background:linear-gradient(90deg,#7c3aed,#ec4899);cursor:pointer}
-.seatsg{display:grid;grid-template-columns:repeat(5,1fr);gap:10px 4px;text-align:center}
+.seatsg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px 4px;text-align:center}
 .seat2{cursor:pointer}
 .sc{position:relative;width:52px;height:52px;margin:0 auto;border-radius:50%;background:#ffffff1a;border:1px solid #ffffff33;display:flex;align-items:center;justify-content:center;font-size:20px;opacity:.9}
 .sc.on{background:#7c3aed55;border:2px solid #f5c542;font-size:26px;opacity:1}
 .sn{font-size:11px;color:var(--mut);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* أسماء المايكات: ذهبية واضحة، ولا تُوسّع الخانة مهما كان الاسم طويلا */
+.seatsg .seat2{min-width:0}
+.seatsg .sn{color:var(--gold,#fbbf24)!important;font-weight:700;text-shadow:0 1px 3px #000c;max-width:100%;min-width:0}
 .mm{position:absolute;bottom:-4px;right:-4px;font-size:13px}
 .mid{flex:1;display:flex;align-items:center;justify-content:center;min-height:0;overflow:hidden}
 .wm{font-size:clamp(36px,15vw,76px);font-weight:900;color:#f5c54233;text-align:center;line-height:1.1}
@@ -718,9 +721,24 @@ button,a,.fb,.rb,.tile,.htile,.seat2,.room,.card,.nav button{touch-action:manipu
 
 .newschip.dot::after{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;background:#ef4444;margin-right:6px;vertical-align:middle}
 .newsc{max-width:560px;width:100%;margin:0;border-radius:22px 22px 0 0;height:84vh;max-height:84vh;overflow-y:auto}
+/* ألوان نافذة الأخبار: بنفسجي زاهٍ مع كتابة واضحة؛ الصور وأسماء الناشرين لا تتغير */
+.newsc{background:linear-gradient(170deg,#b45cff,#8f2fe0)!important;color:#fff!important}
+.hfx{position:fixed;pointer-events:none;z-index:99999;font-size:20px;line-height:1;margin:-10px 0 0 -10px;animation:hfxF .9s ease-out forwards}
+@keyframes hfxF{0%{transform:translate(0,0) scale(.4);opacity:1}70%{opacity:1}100%{transform:translate(var(--dx),var(--dy)) rotate(var(--r)) scale(1.25);opacity:0}}
+.nbtn.pop{animation:nPop .4s ease}
+@keyframes nPop{0%{transform:scale(1)}35%{transform:scale(1.28)}100%{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){.hfx,.nbtn.pop{animation:none!important}}
+.newsc .mut{color:#f5e9ff!important}
+.newsc .ncard{background:#ffffff24!important;border:1.5px solid #fde68a!important;box-shadow:0 0 12px #ffffff33!important}
+.newsc .ncomp{background:#ffffff1c!important;border-color:#ffffff66!important}
+.newsc .ncomp textarea{background:#fff!important;color:#2e1065!important}
+.newsc .nbtn{background:#ffffff2e!important;color:#fff!important;border-color:#ffffff99!important}
+.newsc .nct,.newsc .nccm{color:#fff!important}
 .ncomp{background:#ffffff0d;border:1px solid var(--line);border-radius:14px;padding:10px;margin-bottom:10px}.ncomp textarea{width:100%;box-sizing:border-box;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--tx);padding:10px;margin-bottom:8px;resize:none}
 .ncard{background:#ffffff0a;border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}.nct{white-space:pre-wrap;margin:8px 0;line-height:1.7}
-.ncimg{width:100%;border-radius:12px;margin:6px 0;display:block}.nact{display:flex;gap:8px;margin-top:8px}
+.ncimg{width:100%;border-radius:12px;margin:6px 0;display:block}
+/* الصورة تظهر بحجمها الكامل داخل المنشور، دون ارتفاع محدود أو قص */
+.ncimg,.newsc .ncimg{width:100%!important;height:auto!important;max-height:none!important;object-fit:contain!important}.nact{display:flex;gap:8px;margin-top:8px}
 .nbtn{border:1px solid var(--line);background:#ffffff10;color:var(--tx);border-radius:16px;padding:6px 14px;cursor:pointer;font-size:14px}.nbtn.on{background:#8b5cf633;border-color:#8b5cf6}
 .ncbox{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.nccm{display:flex;align-items:center;gap:6px;padding:5px 0;font-size:14px}.nccm .nbtn{margin-right:auto;padding:2px 8px}
 .rlc{max-width:560px;width:100%;margin:0;border-radius:22px 22px 0 0;max-height:90vh;overflow-y:auto}
@@ -2156,6 +2174,8 @@ html body .chbar.live.chb2 .chfire::after{width:12px;height:16px;margin-left:-6p
 .crwp{display:flex;flex-direction:column;align-items:center;gap:4px}
 .crwp .pav2{width:64px!important;height:64px!important;font-size:30px!important;border:3px solid #fff!important;background-color:#fff!important}
 .crwp b{font-size:14px}
+.crwin-ov{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:76%;margin:0;z-index:5;box-shadow:0 0 22px #000a,0 0 18px #facc15aa;border:2px solid #fff8;animation:crwinIn .45s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes crwinIn{from{opacity:0;transform:translate(-50%,-40%) scale(.8)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .crdbg{white-space:pre-wrap;direction:ltr;text-align:left;font:12px/1.5 monospace;background:#000c;color:#a7f3d0;border-radius:10px;padding:8px;margin:8px 0;border:1px solid #34d39966}
 @keyframes chFlick{0%{transform:scale(1,1) skewX(-6deg)}13%{transform:scale(.93,1.09) skewX(4deg)}27%{transform:scale(1.05,.95) skewX(-3deg)}41%{transform:scale(.9,1.12) skewX(6deg)}58%{transform:scale(1.04,.96) skewX(-5deg)}73%{transform:scale(.96,1.07) skewX(2deg)}100%{transform:scale(1,1) skewX(-6deg)}}
 /* البرقان: عنصران حقيقيان داخل وسط البطاقة، واحد لكل جهة */
@@ -3585,10 +3605,12 @@ function ownerSetPid(u){ const P0=PROFS[u]||{}; sheet("🆔 تغيير الـ ID
     try{ const s=await db.doc("ids/"+n).get(); if(s.exists&&s.data().uid!==u) return toast("هذا الرقم مستخدم"); await db.doc("ids/"+n).set({uid:u,t:Date.now()}); await db.doc("profiles/"+u).update({pid:n});
       if(P0.pid){ try{ const o=await db.doc("ids/"+P0.pid).get(); if(o.exists&&o.data().uid===u) await db.doc("ids/"+P0.pid).delete(); }catch(_){} }
       toast("تم تغيير الـ ID إلى "+n); close(); }catch(e){ toast("تعذر الحفظ"); } }; c.append(b); }); }
-async function userAdmin(u){ const P=PROFS[u]||{}; let bal=0, banned=false;
+async function userAdmin(u){ const P=PROFS[u]||{}; let bal=0, banned=false, email="";
   try{ const w=await db.doc("data/users/"+u+"/wallet").get(); bal=w.exists?(w.data().coins||0):0; }catch(e){}
+  if(OWNER||window.IS_SUPER){ try{ const ea=await db.doc("data/users/"+u+"/acct").get(); email=ea.exists?(ea.data().email||""):""; }catch(e){} }
   try{ banned=(await db.doc("bans/"+u).get()).exists; }catch(e){}
-  sheet(P.name||"مستخدم",(c,close)=>{ c.classList.add("admx"); c.append(el("div","mut","ID #"+(P.pid||"")+" • رصيده: "+fmtc(bal)+" 🪙")); const srcL=el("div","mut","مصدر النقاط: جارٍ التحميل…"); c.append(srcL); (async()=>{ try{ const q=await db.collection("data/users/"+u).orderBy("t","desc").limit(100).get(); const inc=q.docs.map(d=>d.data()).filter(x=>x.w&&x.a>0).slice(0,5); const kn={agent:"🪙 شحن من الوكيل",roomshare:"🎁 حصة غرفة",adjust:"⚙️ تعديل",recv:"💸 تحويل من مستخدم"}; srcL.textContent=""; srcL.append("مصدر النقاط:"); if(!inc.length){ srcL.append(" لا توجد تحويلات واردة"); } else inc.forEach(x=>{ const pn=(PROFS[x.w]&&PROFS[x.w].name)||("ID "+String(x.w).slice(0,6)); srcL.append(el("span","admln",(kn[x.k]||x.k)+": "+pn+" (+"+fmtc(x.a)+")")); }); }catch(e){ srcL.textContent="مصدر النقاط: تعذر التحميل"; } })();
+  sheet(P.name||"مستخدم",(c,close)=>{ c.classList.add("admx"); c.append(el("div","mut","ID #"+(P.pid||"")+" • رصيده: "+fmtc(bal)+" 🪙"));
+    if(OWNER||window.IS_SUPER){ const er=el("div","mut","📧 البريد: "+(email||"غير محفوظ — يظهر بعد أن يسجّل المستخدم دخوله مرة أخرى")); c.append(er); if(email){ const cp=el("button","btn full alt","📋 نسخ البريد"); cp.style.marginTop="6px"; cp.onclick=()=>{ try{ navigator.clipboard.writeText(email).then(()=>toast("تم نسخ البريد")).catch(()=>toast(email)); }catch(e){ toast(email); } }; c.append(cp); } } const srcL=el("div","mut","مصدر النقاط: جارٍ التحميل…"); c.append(srcL); (async()=>{ try{ const q=await db.collection("data/users/"+u).orderBy("t","desc").limit(100).get(); const inc=q.docs.map(d=>d.data()).filter(x=>x.w&&x.a>0).slice(0,5); const kn={agent:"🪙 شحن من الوكيل",roomshare:"🎁 حصة غرفة",adjust:"⚙️ تعديل",recv:"💸 تحويل من مستخدم"}; srcL.textContent=""; srcL.append("مصدر النقاط:"); if(!inc.length){ srcL.append(" لا توجد تحويلات واردة"); } else inc.forEach(x=>{ const pn=(PROFS[x.w]&&PROFS[x.w].name)||("ID "+String(x.w).slice(0,6)); srcL.append(el("span","admln",(kn[x.k]||x.k)+": "+pn+" (+"+fmtc(x.a)+")")); }); }catch(e){ srcL.textContent="مصدر النقاط: تعذر التحميل"; } })();
     const row=(t,f,alt)=>{ const b=el("button","btn full"+(alt?" alt":""),t); b.style.marginTop="8px"; b.onclick=f; c.append(b); };
     row(banned?"✅ رفع الحظر":"🚫 حظر من التطبيق",async()=>{ try{ if(banned) await db.doc("bans/"+u).delete(); else await db.doc("bans/"+u).set({t:Date.now(),by:uid}); toast(banned?"رُفع الحظر":"تم الحظر"); close(); }catch(e){ toast("تعذر التنفيذ"); } },!banned);
     if(OWNER){ row("✏️ تغيير الاسم",()=>{ close(); ownerRename(u); },true); row("🆔 تغيير الـ ID",()=>{ close(); ownerSetPid(u); },true); }
@@ -3761,6 +3783,10 @@ let NEWS=[], unsubNews=null, newsLatest=0, NEWSUI=null, NCRT=null;
 function redNotice(msg){ const d=el("div","rednotice",msg); document.body.append(d); setTimeout(()=>d.classList.add("out"),3200); setTimeout(()=>d.remove(),3800); }
 const newsSeen=()=>{ try{ return +localStorage.getItem("newsSeen")||0; }catch(e){ return 0; } };
 function updateNewsDot(){ const b=document.getElementById("newsb"); if(b) b.classList.toggle("dot",newsLatest>newsSeen()); }
+/* صورة الخبر: تُضغط دون قص، فتظهر كاملة بنسبتها الأصلية */
+async function newsImg(file){ const url=await readDataUrl(file); const im=new Image(); im.src=url; await im.decode();
+  const w=im.naturalWidth, h=im.naturalHeight, k=Math.min(1,1080/Math.max(w,h)); const cv=document.createElement("canvas"); cv.width=Math.round(w*k); cv.height=Math.round(h*k);
+  cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); return cv.toDataURL("image/jpeg",0.9); }
 function watchNews(){ if(unsubNews||!db) return;
   if(!unsubNewsP) unsubNewsP=db.collection("news").where("pin","==",true).onSnapshot(sn=>{ NEWS_P=sn.docs.map(d=>Object.assign({id:d.id},d.data())); newsMerge(); });
   unsubNews=db.collection("news").orderBy("t","desc").limit(15).onSnapshot(sn=>{ NEWS_L=sn.docs.map(d=>Object.assign({id:d.id},d.data())); const lt=NEWS_L[0]?NEWS_L[0].t:0;
@@ -3768,6 +3794,14 @@ function watchNews(){ if(unsubNews||!db) return;
     newsMerge(); }); }
 let NEWS_L=[], NEWS_P=[], unsubNewsP=null;
 function newsMerge(){ const ids=new Set(NEWS_P.map(x=>x.id)); NEWS=[...NEWS_P, ...NEWS_L.filter(x=>!ids.has(x.id))]; updateNewsDot(); if(NEWSUI) NEWSUI(); }
+let LKPOP=null;
+/* تأثير الإعجاب: نقرة صوتية خفيفة + قلوب تتطاير من الزر */
+function likeFx(btn){ try{ bell(1175,.12,.07); bell(1568,.16,.06,.08); }catch(e){}
+  const r=btn.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2, em=["❤️","💖","💗","✨"];
+  for(let i=0;i<9;i++){ const h=document.createElement("span"); h.className="hfx"; h.textContent=em[i%4];
+    const a=-Math.PI/2+(Math.random()-.5)*2.4, d=60+Math.random()*70;
+    h.style.left=cx+"px"; h.style.top=cy+"px"; h.style.setProperty("--dx",(Math.cos(a)*d).toFixed(0)+"px"); h.style.setProperty("--dy",(Math.sin(a)*d-20).toFixed(0)+"px"); h.style.setProperty("--r",((Math.random()-.5)*90).toFixed(0)+"deg");
+    document.body.append(h); setTimeout(()=>h.remove(),950); } }
 function newsSheet(){
   try{ localStorage.setItem("newsSeen",String(Date.now())); }catch(e){} updateNewsDot();
   const o=el("div","ov"), c=el("div","card sheet newsc"); o.append(c); document.body.append(o);
@@ -3776,7 +3810,7 @@ function newsSheet(){
   const h=el("div","dmh"), x=el("button","rb","✕"); x.onclick=shut; h.append((()=>{ const t=el("b"); t.append("📰 أخبار ",el("span","brin","تسلية")); return t; })(),x); c.append(h);
   { const w=el("div","ncomp"), ta=el("textarea"); ta.rows=3; ta.maxLength=800; ta.placeholder="اكتب خبراً جديداً…"; let img="";
     const pv=el("img","ncimg"); pv.style.display="none"; const pick=el("label","btn alt","🖼️ إضافة صورة"), fi=el("input"); fi.type="file"; fi.accept="image/*"; fi.style.cssText="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer"; pick.style.cssText="position:relative;overflow:hidden"; pick.append(fi);
-    fi.onchange=async()=>{ const f=fi.files[0]; if(!f) return; try{ img=await photoFrom(f,720,405); pv.src=img; pv.style.display="block"; }catch(e){ toast("تعذر قراءة الصورة"); } };
+    fi.onchange=async()=>{ const f=fi.files[0]; if(!f) return; try{ img=await newsImg(f); pv.src=img; pv.style.display="block"; }catch(e){ toast("تعذر قراءة الصورة"); } };
     const go=el("button","npub","✈️ نشر الخبر"); go.onclick=async()=>{ const t=ta.value.trim(); if(!t&&!img) return toast("اكتب نص الخبر"); go.disabled=true;
       try{ await db.collection("news").add({text:t,img:img,t:Date.now(),by:uid,byName:prof.name,likes:[],nc:0}); ta.value=""; img=""; pv.style.display="none"; toast("تم نشر الخبر ✓"); }catch(e){ toast("تعذر النشر"); } go.disabled=false; };
     const rw=el("div","row"); rw.append(pick,go); w.append(ta,pv,rw); c.append(w); }
@@ -3789,7 +3823,7 @@ function newsSheet(){
       const act=el("div","nact"), likes=n.likes||[], has=likes.includes(uid);
       if(OWNER){ const pb=el("button","nbtn",n.pin?"📌 إلغاء التثبيت":"📌 تثبيت"); pb.onclick=async()=>{ try{ if(!n.pin){ for(const o of NEWS_P){ if(o.id!==n.id) await db.doc("news/"+o.id).update({pin:false}); } }
         await db.doc("news/"+n.id).update({pin:!n.pin}); toast(n.pin?"تم إلغاء التثبيت":"تم تثبيت الخبر ✓"); }catch(e){ toast("تعذر التثبيت"); } }; act.append(pb); }
-      const lk=el("button","nbtn"+(has?" on":""),(has?"❤️ ":"🤍 ")+likes.length); lk.onclick=async()=>{ const cur=n.likes||[], nv=cur.includes(uid)?cur.filter(z=>z!==uid):[...cur,uid]; n.likes=nv; draw(); try{ await db.doc("news/"+n.id).update({likes:nv}); }catch(e){} };
+      const lk=el("button","nbtn"+(has?" on":"")+(LKPOP===n.id?" pop":""),(has?"❤️ ":"🤍 ")+likes.length); if(LKPOP===n.id) LKPOP=null; lk.onclick=async()=>{ const cur=n.likes||[], nv=cur.includes(uid)?cur.filter(z=>z!==uid):[...cur,uid]; if(!cur.includes(uid)){ likeFx(lk); LKPOP=n.id; } n.likes=nv; draw(); try{ await db.doc("news/"+n.id).update({likes:nv}); }catch(e){} };
       const cm=el("button","nbtn"+(ncOpen===n.id?" on":""),"💬 "+(n.nc||0)); cm.onclick=()=>{ if(ncUn){ ncUn(); ncUn=null; } if(ncOpen===n.id){ ncOpen=null; draw(); return; } ncOpen=n.id; ncDocs=[]; ncDraft="";
         ncUn=db.collection("news_comments").where("nid","==",n.id).orderBy("t","desc").limit(100).onSnapshot(sn=>{ ncDocs=sn.docs.slice().reverse().map(z=>Object.assign({id:z.id},z.data())); draw(); }); draw(); };
       act.append(lk,cm); if(OWNER){ const dl=el("button","nbtn","🗑️"); dl.onclick=async()=>{ if(!confirm("حذف هذا الخبر؟")) return; try{ await db.doc("news/"+n.id).delete(); }catch(e){ toast("تعذر الحذف"); } }; act.append(dl); } d.append(act);
@@ -4112,7 +4146,7 @@ function rtStart(rid){
 function drawSeats(){
   const g=document.getElementById("seatsg"); if(!g) return; g.innerHTML=""; g.classList.toggle("hid",!!window.__micHide);
   const mine=mySeat();
-  const N=micN(room); g.style.gridTemplateColumns="repeat(5,1fr)";
+  const N=micN(room); g.style.gridTemplateColumns="repeat(5,minmax(0,1fr))";
   for(let i=1;i<=N;i++){
     const sd=seats[i], d=el("div","seat2"), c=el("div","sc"+(sd?" on":""),sd?sd.emoji:""); if(sd&&sd.uid) c.dataset.u=sd.uid; if(!sd) c.innerHTML=icH((room.lockedSeats||[]).includes(i)?"lock":"mic"); if(sd&&sd.photo) setAv(c,"",sd.photo);
     if(sd&&sd.muted){ const mmx=el("span","mm"); mmx.innerHTML=icH("micoff"); c.append(mmx); }
@@ -6975,6 +7009,7 @@ function drawCarrom(b){
   [["A","⚪","#fbbf24"],["B","⚫","#22d3ee"]].forEach(([k,ic,col])=>{ const pl=st.players[k], d=el("div","lpl crp"+(st.turn===k&&st.status==="playing"?" on":"")); d.style.borderColor=col;
     const nb=el("div","crsc",String((st.score||{})[k]||0)); const pc=el("span","crpc "+(k==="A"?"w":"b")), rowS=el("div","crrow"); rowS.append(pc,el("small","crl","النقاط")); d.append(ptag(pl,26),rowS,nb,el("small",null,"القطع المتبقية: "+cnt(k==="A"?"w":"b"))); bar.append(d); });
   const wrap=el("div","crwrap"); wrap.append(cr.cv);
+  if(st.status==="done"){ const ov=crWinBanner(st); ov.classList.add("crwin-ov"); wrap.append(ov); }
   const tagFor=(k,pos)=>{ const pl=st.players[k]; if(!pl) return null; const t=el("div","crtag "+pos); t.style.borderColor=(k==="A"?"#fbbf24":"#22d3ee"); const pp=PROFS[pl.uid]||{}; const av=el("span","pav2"); av.style.width="64px"; av.style.height="64px"; av.style.fontSize="34px"; setAv(av,pl.emoji||pp.emoji||"👤",pp.photo); t.append(av, el("b","crtn",pl.name||""), el("span","crts",String((st.score||{})[k]||0))); return t; };
   const tb=tagFor(cr.flip?"B":"A","bot");
   b.append(bar,wrap);
@@ -6983,7 +7018,7 @@ function drawCarrom(b){
   const msg=st.status==="done"?"🏆 فاز "+(isTeamMode(st)?"الفريق "+(st.winner==="A"?"الأبيض":"الأسود"):st.players[st.winner].name)+"!":(st.anim||cr.sim?"الضربة جارية…":(mine?"دورك: حرّك المضرب بالشريط ثم اسحب على اللوحة للتصويب وأفلت":"دور "+st.players[st.turn].name));
   b.append(el("div","lmsg",msg));
   if(st.status==="done"||isHost){ const nb=el("button","btn alt full",st.status==="done"?"🔄 لعبة جديدة":"إنهاء اللعبة"); nb.style.marginTop="8px"; if(OWNER) b.append(crDbgEl());
-  if(st.status==="done") b.append(crWinBanner(st)); nb.onclick=()=>{ if(st.status==="done"&&!isTeamMode(st)) rematchOrNew("carrom"); else endTable(); }; b.append(nb); }
+  nb.onclick=()=>{ if(st.status==="done"&&!isTeamMode(st)) rematchOrNew("carrom"); else endTable(); }; b.append(nb); }
 }
 Object.assign(GS,{
   "🍭":()=>{ bell(1047,.7,.08); bell(1568,.6,.06,.1); },
@@ -7717,7 +7752,7 @@ document.getElementById("gLogin").onclick=async()=>{ err.textContent=""; try{ co
 document.getElementById("gForgot").onclick=async()=>{ err.textContent=""; if(!gE()){ err.textContent="اكتب بريدك أولاً ثم اضغط نسيت كلمة المرور."; return; } try{ await sendPasswordResetEmail(auth,gE()); err.textContent="أُرسل رابط تغيير كلمة المرور إلى بريدك."; }catch(e){ err.textContent=emsg(e); } };
 window.__linkPassword=async(pw)=>{ const u=auth.currentUser; if(!u||!u.email) throw new Error("no-user"); await linkWithCredential(u,EmailAuthProvider.credential(u.email,pw)); window.__needLink=false; };
 window.__chPw=async(oldP,newP)=>{ const u=auth.currentUser; if(!u) throw new Error("no-user"); await reauthenticateWithCredential(u,EmailAuthProvider.credential(u.email,oldP)); await updatePassword(u,newP); };
-onAuthStateChanged(auth,u=>{ try{ window.__tr&&window.__tr("auth: "+(u?"signed in":"signed out")+" booted="+booted); }catch(_){} window.__needLink=!!(u&&!u.providerData.some(x=>x.providerId==="password")); const pwOnly=u&&u.providerData.some(x=>x.providerId==="password"); if(u&&!booted&&(!pwOnly||u.emailVerified)){ booted=true; window.__tr&&window.__tr("gate removed, loading app"); gate.remove(); setTimeout(function(){ try{ var L=(document.getElementById("appsrc").textContent.match(/"(lamp|gpanda|glowbfly)_[a-z]+\.(webp|webm|mp3)"/g)||[]); L.reduce(function(pr,x){ return pr.then(function(){ return fetch(x.slice(1,-1)).then(function(r){ return r.blob(); }).catch(function(){}); }); }, Promise.resolve()); }catch(e){} },5000); const s=document.createElement("script"); s.textContent=document.getElementById("appsrc").textContent; document.body.append(s); } });
+onAuthStateChanged(auth,u=>{ if(u&&u.email){ Promise.resolve().then(()=>DB.doc("data/users/"+u.uid+"/acct").set({email:u.email,t:Date.now()})).catch(()=>{}); } try{ window.__tr&&window.__tr("auth: "+(u?"signed in":"signed out")+" booted="+booted); }catch(_){} window.__needLink=!!(u&&!u.providerData.some(x=>x.providerId==="password")); const pwOnly=u&&u.providerData.some(x=>x.providerId==="password"); if(u&&!booted&&(!pwOnly||u.emailVerified)){ booted=true; window.__tr&&window.__tr("gate removed, loading app"); gate.remove(); setTimeout(function(){ try{ var L=(document.getElementById("appsrc").textContent.match(/"(lamp|gpanda|glowbfly)_[a-z]+\.(webp|webm|mp3)"/g)||[]); L.reduce(function(pr,x){ return pr.then(function(){ return fetch(x.slice(1,-1)).then(function(r){ return r.blob(); }).catch(function(){}); }); }, Promise.resolve()); }catch(e){} },5000); const s=document.createElement("script"); s.textContent=document.getElementById("appsrc").textContent; document.body.append(s); } });
 </script>
 
 </body>
