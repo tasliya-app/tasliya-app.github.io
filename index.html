@@ -3454,7 +3454,7 @@ function renderProfile(a){
   const grid=el("div","sgrid"); a.append(grid);
   [...((window.IS_ADMIN&&!OWNER)?[["🛡️","#22d3ee","لوحة الأدمن",sheetAdmin]]:[]),["🎨","#a78bfa","صور جاهزة",()=>presetSheet(256,256,async u=>{ await saveProf({photo:u}); render(); })],["🖼️","#34d399","تغيير الصورة",()=>file.click()],["✏️","#f59e0b","تغيير الاسم",sheetName],["📝","#38bdf8","النبذة",sheetBio],["🎨","#c084fc","خلفية البروفايل",sheetTheme],
    ["✨","#f472b6","المتجر",go("shop")],["🚪","#34d399","مؤثرات الدخول",go("shop")],["👛","#facc15","المحفظة",sheetWallet],
-   ["🔐","#60a5fa","تفاصيل الحساب",sheetAccount],["🔊","#38bdf8",soundOn?"الصوت: تشغيل":"الصوت: إيقاف",()=>{ soundOn=!soundOn; try{localStorage.setItem("wsm_snd",soundOn?"1":"0")}catch(e){} render(); if(soundOn) sndClick(); }],...(OWNER?[["🛠️","#8b5cf6","ضبط التطبيق",ownerPanel]]:[]),["🆘","#22c55e","الدعم الفني",supportSheet],["🗑️","#ef4444","حذف الحساب",deleteAccountSheet],["📜","#38bdf8","سياسة الخصوصية",()=>window.open("privacy.html","_blank")],...(window.__needLink?[["🔑","#f59e0b","ربط كلمة المرور",sheetLinkPrompt]]:[]),["📲","#22c55e","تثبيت التطبيق على الشاشة",()=>window.__install?window.__install():alert("افتح التطبيق من Chrome ثم اضغط ⋮ واختر تثبيت التطبيق")],["🔒","#ef4444","تسجيل الخروج",logout]].forEach(([i,c,t,fn])=>{
+   ["🔐","#60a5fa","تفاصيل الحساب",sheetAccount],...((OWNER||window.IS_SUPER)?[["⏱️","#22c55e","ساعات التواجد",openHoursPanel]]:[]),["🔊","#38bdf8",soundOn?"الصوت: تشغيل":"الصوت: إيقاف",()=>{ soundOn=!soundOn; try{localStorage.setItem("wsm_snd",soundOn?"1":"0")}catch(e){} render(); if(soundOn) sndClick(); }],...(OWNER?[["🛠️","#8b5cf6","ضبط التطبيق",ownerPanel]]:[]),["🆘","#22c55e","الدعم الفني",supportSheet],["🗑️","#ef4444","حذف الحساب",deleteAccountSheet],["📜","#38bdf8","سياسة الخصوصية",()=>window.open("privacy.html","_blank")],...(window.__needLink?[["🔑","#f59e0b","ربط كلمة المرور",sheetLinkPrompt]]:[]),["📲","#22c55e","تثبيت التطبيق على الشاشة",()=>window.__install?window.__install():alert("افتح التطبيق من Chrome ثم اضغط ⋮ واختر تثبيت التطبيق")],["🔒","#ef4444","تسجيل الخروج",logout]].forEach(([i,c,t,fn])=>{
     const r=el("button","scirc"+(i==="🔒"?" out":"")), ic=el("span","sci",i); ic.style.background=c+"33";
     r.append(ic,el("span","sct",t)); r.onclick=fn; grid.append(r)});
 }
@@ -3531,7 +3531,7 @@ function sheetAppTheme(){ sheet("🎨 ألوان الواجهة",(c,close)=>{
   const rs=el("button","btn alt full","↩️ إعادة الألوان الافتراضية"); rs.style.marginTop="8px";
   rs.onclick=()=>save("#8b5cf6","#d8b4fe"); c.append(rs); }); }
 function sCirc(emoji,label,fn){ const r=el("button","scirc"), ic=el("span","sci",emoji), t=el("span","sct",label); r.append(ic,t); r.onclick=fn; return r; }
-function nameLog(u,oldN,newN){ if(!u||!oldN||!newN||oldN===newN) return; try{ db.collection("nameLog").add({uid:u,old:String(oldN).slice(0,60),new:String(newN).slice(0,60),t:Date.now()}).catch(()=>{}); }catch(e){} }
+async function nameLog(u,oldN,newN){ if(!u||!oldN||!newN||oldN===newN) return; try{ await db.collection("nameLog").add({uid:u,old:String(oldN).slice(0,60),new:String(newN).slice(0,60),t:Date.now()}); }catch(e){ console.warn("nameLog",e); toast("تعذر تسجيل تغيير الاسم في السجل"); } }
 function nameLogSheet(){
   sheet("🔤 تغييرات الأسماء",(c)=>{
     c.classList.add("nlsh");
@@ -3599,7 +3599,7 @@ function staffMgr(){ sheet("🛡️ الأدمن",async(c,close)=>{ const L=el("
     await db.doc("app/staff").set({uids:[...ids,u]}); i.value=""; toast("تمت إضافة الأدمن ✓"); draw(); };
   c.append(i,b); draw(); }); }
 function ownerRename(u){ const P0=PROFS[u]||{}; sheet("✏️ تغيير الاسم",(c,close)=>{ const i=el("input"); i.value=P0.name||""; i.maxLength=24; c.append(i);
-  const b=el("button","btn full","حفظ"); b.style.marginTop="8px"; b.onclick=async()=>{ const n=i.value.trim(); if(!n) return toast("اكتب الاسم"); try{ const oldN=(PROFS[u]||{}).name; await db.doc("profiles/"+u).update({name:n}); nameLog(u,oldN,n); toast("تم تغيير الاسم"); close(); }catch(e){ toast("تعذر الحفظ"); } }; c.append(b); }); }
+  const b=el("button","btn full","حفظ"); b.style.marginTop="8px"; b.onclick=async()=>{ const n=i.value.trim(); if(!n) return toast("اكتب الاسم"); try{ const pf=await db.doc("profiles/"+u).get(); const oldN=(pf.exists?pf.data().name:"")||(PROFS[u]||{}).name; await db.doc("profiles/"+u).update({name:n}); await nameLog(u,oldN,n); toast("تم تغيير الاسم"); close(); }catch(e){ toast("تعذر الحفظ"); } }; c.append(b); }); }
 function ownerSetPid(u){ const P0=PROFS[u]||{}; sheet("🆔 تغيير الـ ID",(c,close)=>{ c.append(el("div","mut","الاسم: "+(P0.name||"")+" • ID الحالي: "+(P0.pid||""))); const i=el("input"); i.type="number"; i.placeholder="الرقم الجديد"; i.style.marginTop="8px"; c.append(i);
   const b=el("button","btn full","حفظ"); b.style.marginTop="8px"; b.onclick=async()=>{ const n=Math.floor(+i.value||0); if(!(n>=1&&n<=9999999)) return toast("اكتب رقماً صحيحاً"); if(n===P0.pid) return toast("هذا هو الرقم الحالي");
     try{ const s=await db.doc("ids/"+n).get(); if(s.exists&&s.data().uid!==u) return toast("هذا الرقم مستخدم"); await db.doc("ids/"+n).set({uid:u,t:Date.now()}); await db.doc("profiles/"+u).update({pid:n});
@@ -3607,25 +3607,46 @@ function ownerSetPid(u){ const P0=PROFS[u]||{}; sheet("🆔 تغيير الـ ID
       toast("تم تغيير الـ ID إلى "+n); close(); }catch(e){ toast("تعذر الحفظ"); } }; c.append(b); }); }
 /* ===== تتبع ساعات التواجد داخل الغرف ومنح النقاط ===== */
 const PRH_MS=3600000;
-let PRT={h:0,ms:0,last:0};
+let PRT={h:0,ms:0,last:0,b:{}};
 function prTickT(){ try{ if(!uid||!room||document.hidden){ PRT.last=0; return; }
   const now=Date.now(), h=Math.floor(now/PRH_MS)*PRH_MS, dt=PRT.last?Math.min(now-PRT.last,120000):0; PRT.last=now;
-  if(PRT.h!==h){ PRT.h=h; PRT.ms=0; db.doc("data/users/"+uid+"/pr_"+(h-48*PRH_MS)).delete().catch(()=>{}); }
-  PRT.ms+=dt; if(dt>0) db.doc("data/users/"+uid+"/pr_"+h).set({ms:PRT.ms,h:h}).catch(()=>{});
+  if(PRT.h!==h){ PRT.h=h; PRT.ms=0; }
+  PRT.ms+=dt; if(!PRT.b) PRT.b={};
+  PRT.b["h"+h]=PRT.ms; const b={}; Object.keys(PRT.b).forEach(k=>{ if(+k.slice(1)>=h-25*PRH_MS) b[k]=PRT.b[k]; }); PRT.b=b;
+  if(dt>0) db.doc("prhours/"+uid).set({b:b,t:now}).catch(()=>{});
  }catch(e){} }
 setInterval(prTickT,60000);
-async function prStatT(u){ const now=Date.now(), h=Math.floor(now/PRH_MS)*PRH_MS; let ms=0; const gs=[];
-  for(let k=0;k<24;k++) gs.push(db.doc("data/users/"+u+"/pr_"+(h-k*PRH_MS)).get().then(x=>{ if(x.exists) ms+=(+x.data().ms)||0; }).catch(()=>{}));
-  await Promise.all(gs);
+function prCount(b,now){ let ms=0; Object.keys(b||{}).forEach(k=>{ if(+k.slice(1)>=now-24*PRH_MS) ms+=(+b[k])||0; }); return Math.floor(ms/PRH_MS); }
+async function prStatT(u){ const now=Date.now(); let b={}; try{ const x=await db.doc("prhours/"+u).get(); if(x.exists) b=x.data().b||{}; }catch(e){}
+  const hours=prCount(b,now);
   const g=await db.doc("grants/"+u).get(), list=(g.exists&&Array.isArray(g.data().presG))?g.data().presG:[];
-  const recent=list.filter(x=>x.t>now-24*PRH_MS), granted=recent.reduce((a,x)=>a+(x.h||0),0), hours=Math.floor(ms/PRH_MS);
+  const recent=list.filter(x=>x.t>now-24*PRH_MS), granted=recent.reduce((a,x)=>a+(x.h||0),0);
   return {hours:hours, granted:granted, avail:Math.max(0,Math.min(hours,3)-granted), list:recent}; }
-async function prGrantT(u,recent){ const now=Date.now(), ref=db.doc("grants/"+u), g=await ref.get(), cur=g.exists?g.data():{};
-  const nl=(Array.isArray(recent)?recent:[]).concat([{t:now,h:1}]);
+async function prGrantT(u,recent,k){ k=Math.max(1,k|0); const now=Date.now(), ref=db.doc("grants/"+u), g=await ref.get(), cur=g.exists?g.data():{};
+  const nl=(Array.isArray(recent)?recent:[]).slice(); for(let i=0;i<k;i++) nl.push({t:now,h:1});
   await ref.set(Object.assign({},cur,{total:cur.total||0,debit:cur.debit||0,by:uid,presG:nl}));
-  await credit(u,5,"presence");
-  await notify(u,"presence","حصلت على 5 نقاط من ساعات التواجد داخل الغرف خلال ٢٤ ساعة");
+  await credit(u,5*k,"presence");
+  await notify(u,"presence","حصلت على "+(5*k)+" نقاط من ساعات التواجد داخل الغرف خلال ٢٤ ساعة");
   return nl; }
+/* لوحة "ساعات التواجد": تعرض فقط من لديهم ساعات متاحة للمنح */
+async function openHoursPanel(){ if(!(OWNER||window.IS_SUPER)) return;
+  const o=el("div","ov"), c=el("div","card sheet"); o.append(c); document.body.append(o); o.onclick=e=>{ if(e.target===o) o.remove(); };
+  const h=el("div","dmh"), x=el("button","rb","✕"); x.onclick=()=>o.remove(); h.append(el("b",null,"⏱ ساعات التواجد"),x); c.append(h);
+  const L=el("div"); c.append(L); L.append(el("p","mut","جارٍ التحميل…"));
+  const now=Date.now(); let docs=[];
+  try{ const sn=await db.collection("prhours").where("t",">",now-24*PRH_MS).get(); docs=sn.docs; }catch(e){ L.textContent="تعذر التحميل"; return; }
+  const rows=[];
+  for(const d of docs){ const u=d.id, hrs=prCount(d.data().b||{},now); if(hrs<1) continue;
+    let recent=[]; let granted=0; try{ const g=await db.doc("grants/"+u).get(); const lst=(g.exists&&Array.isArray(g.data().presG))?g.data().presG:[]; recent=lst.filter(z=>z.t>now-24*PRH_MS); granted=recent.reduce((a,z)=>a+(z.h||0),0); }catch(e){}
+    const avail=Math.max(0,Math.min(hrs,3)-granted); if(avail>0) rows.push({u:u,hrs:hrs,avail:avail,recent:recent}); }
+  L.innerHTML="";
+  if(!rows.length){ L.append(el("p","mut","لا يوجد متواجدون مستحقون للمنح حالياً.")); return; }
+  rows.sort((a,b)=>b.avail-a.avail);
+  rows.forEach(r=>{ const P=PROFS[r.u]||{}; const box=el("div","ncard"); const nm=el("b",null,P.name||"مستخدم");
+    box.append(nm, el("div","mut","ساعات التواجد: "+r.hrs+" • المتاح للمنح: "+r.avail+" ساعة"));
+    const bt=el("div"); bt.style.cssText="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px";
+    for(let k=1;k<=r.avail;k++){ const b=el("button","btn alt",k===r.avail&&r.avail>1?"منح الكل ("+k+")":"منح "+k); b.onclick=async()=>{ b.disabled=true; try{ await prGrantT(r.u,r.recent,k); toast("تم المنح ✓"); o.remove(); openHoursPanel(); }catch(e){ toast("تعذر المنح"); b.disabled=false; } }; bt.append(b); }
+    box.append(bt); L.append(box); }); }
 async function userAdmin(u){ const P=PROFS[u]||{}; let bal=0, banned=false, email="", PS={hours:0,granted:0,avail:0,list:[]};
   try{ const w=await db.doc("data/users/"+u+"/wallet").get(); bal=w.exists?(w.data().coins||0):0; }catch(e){}
   if(OWNER||window.IS_SUPER){ try{ const ea=await db.doc("data/users/"+u+"/acct").get(); email=ea.exists?(ea.data().email||""):""; }catch(e){} try{ PS=await prStatT(u); }catch(e){} }
