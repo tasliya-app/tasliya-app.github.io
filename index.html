@@ -3605,11 +3605,36 @@ function ownerSetPid(u){ const P0=PROFS[u]||{}; sheet("🆔 تغيير الـ ID
     try{ const s=await db.doc("ids/"+n).get(); if(s.exists&&s.data().uid!==u) return toast("هذا الرقم مستخدم"); await db.doc("ids/"+n).set({uid:u,t:Date.now()}); await db.doc("profiles/"+u).update({pid:n});
       if(P0.pid){ try{ const o=await db.doc("ids/"+P0.pid).get(); if(o.exists&&o.data().uid===u) await db.doc("ids/"+P0.pid).delete(); }catch(_){} }
       toast("تم تغيير الـ ID إلى "+n); close(); }catch(e){ toast("تعذر الحفظ"); } }; c.append(b); }); }
-async function userAdmin(u){ const P=PROFS[u]||{}; let bal=0, banned=false, email="";
+/* ===== تتبع ساعات التواجد داخل الغرف ومنح النقاط ===== */
+const PRH_MS=3600000;
+let PRT={h:0,ms:0,last:0};
+function prTickT(){ try{ if(!uid||!room||document.hidden){ PRT.last=0; return; }
+  const now=Date.now(), h=Math.floor(now/PRH_MS)*PRH_MS, dt=PRT.last?Math.min(now-PRT.last,120000):0; PRT.last=now;
+  if(PRT.h!==h){ PRT.h=h; PRT.ms=0; db.doc("data/users/"+uid+"/pr_"+(h-48*PRH_MS)).delete().catch(()=>{}); }
+  PRT.ms+=dt; if(dt>0) db.doc("data/users/"+uid+"/pr_"+h).set({ms:PRT.ms,h:h}).catch(()=>{});
+ }catch(e){} }
+setInterval(prTickT,60000);
+async function prStatT(u){ const now=Date.now(), h=Math.floor(now/PRH_MS)*PRH_MS; let ms=0; const gs=[];
+  for(let k=0;k<24;k++) gs.push(db.doc("data/users/"+u+"/pr_"+(h-k*PRH_MS)).get().then(x=>{ if(x.exists) ms+=(+x.data().ms)||0; }).catch(()=>{}));
+  await Promise.all(gs);
+  const g=await db.doc("grants/"+u).get(), list=(g.exists&&Array.isArray(g.data().presG))?g.data().presG:[];
+  const recent=list.filter(x=>x.t>now-24*PRH_MS), granted=recent.reduce((a,x)=>a+(x.h||0),0), hours=Math.floor(ms/PRH_MS);
+  return {hours:hours, granted:granted, avail:Math.max(0,Math.min(hours,3)-granted), list:recent}; }
+async function prGrantT(u,recent){ const now=Date.now(), ref=db.doc("grants/"+u), g=await ref.get(), cur=g.exists?g.data():{};
+  const nl=(Array.isArray(recent)?recent:[]).concat([{t:now,h:1}]);
+  await ref.set(Object.assign({},cur,{total:cur.total||0,debit:cur.debit||0,by:uid,presG:nl}));
+  await credit(u,5,"presence");
+  await notify(u,"presence","حصلت على 5 نقاط من ساعات التواجد داخل الغرف خلال ٢٤ ساعة");
+  return nl; }
+async function userAdmin(u){ const P=PROFS[u]||{}; let bal=0, banned=false, email="", PS={hours:0,granted:0,avail:0,list:[]};
   try{ const w=await db.doc("data/users/"+u+"/wallet").get(); bal=w.exists?(w.data().coins||0):0; }catch(e){}
-  if(OWNER||window.IS_SUPER){ try{ const ea=await db.doc("data/users/"+u+"/acct").get(); email=ea.exists?(ea.data().email||""):""; }catch(e){} }
+  if(OWNER||window.IS_SUPER){ try{ const ea=await db.doc("data/users/"+u+"/acct").get(); email=ea.exists?(ea.data().email||""):""; }catch(e){} try{ PS=await prStatT(u); }catch(e){} }
   try{ banned=(await db.doc("bans/"+u).get()).exists; }catch(e){}
   sheet(P.name||"مستخدم",(c,close)=>{ c.classList.add("admx"); c.append(el("div","mut","ID #"+(P.pid||"")+" • رصيده: "+fmtc(bal)+" 🪙"));
+    if(OWNER||window.IS_SUPER){ const pw=el("div","mut","⏱ ساعات التواجد (آخر 24 ساعة): "+PS.hours+" • ممنوح: "+PS.granted+" • متاح: "+PS.avail+" ساعة"); c.append(pw);
+      const gb=el("button","btn full alt","🎁 منح 5 نقاط (ساعة واحدة)"); gb.style.marginTop="6px"; gb.disabled=PS.avail<=0;
+      gb.onclick=async()=>{ gb.disabled=true; try{ PS.list=await prGrantT(u,PS.list); PS.granted+=1; PS.avail-=1; pw.textContent="⏱ ساعات التواجد (آخر 24 ساعة): "+PS.hours+" • ممنوح: "+PS.granted+" • متاح: "+PS.avail+" ساعة"; toast("تم المنح ✓"); }catch(e){ toast("تعذر المنح"); } gb.disabled=PS.avail<=0; };
+      c.append(gb); }
     if(OWNER||window.IS_SUPER){ const er=el("div","mut","📧 البريد: "+(email||"غير محفوظ — يظهر بعد أن يسجّل المستخدم دخوله مرة أخرى")); c.append(er); if(email){ const cp=el("button","btn full alt","📋 نسخ البريد"); cp.style.marginTop="6px"; cp.onclick=()=>{ try{ navigator.clipboard.writeText(email).then(()=>toast("تم نسخ البريد")).catch(()=>toast(email)); }catch(e){ toast(email); } }; c.append(cp); } } const srcL=el("div","mut","مصدر النقاط: جارٍ التحميل…"); c.append(srcL); (async()=>{ try{ const q=await db.collection("data/users/"+u).orderBy("t","desc").limit(100).get(); const inc=q.docs.map(d=>d.data()).filter(x=>x.w&&x.a>0).slice(0,5); const kn={agent:"🪙 شحن من الوكيل",roomshare:"🎁 حصة غرفة",adjust:"⚙️ تعديل",recv:"💸 تحويل من مستخدم"}; srcL.textContent=""; srcL.append("مصدر النقاط:"); if(!inc.length){ srcL.append(" لا توجد تحويلات واردة"); } else inc.forEach(x=>{ const pn=(PROFS[x.w]&&PROFS[x.w].name)||("ID "+String(x.w).slice(0,6)); srcL.append(el("span","admln",(kn[x.k]||x.k)+": "+pn+" (+"+fmtc(x.a)+")")); }); }catch(e){ srcL.textContent="مصدر النقاط: تعذر التحميل"; } })();
     const row=(t,f,alt)=>{ const b=el("button","btn full"+(alt?" alt":""),t); b.style.marginTop="8px"; b.onclick=f; c.append(b); };
     row(banned?"✅ رفع الحظر":"🚫 حظر من التطبيق",async()=>{ try{ if(banned) await db.doc("bans/"+u).delete(); else await db.doc("bans/"+u).set({t:Date.now(),by:uid}); toast(banned?"رُفع الحظر":"تم الحظر"); close(); }catch(e){ toast("تعذر التنفيذ"); } },!banned);
