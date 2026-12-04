@@ -8288,7 +8288,7 @@ html,body{background:linear-gradient(90deg,#f0abfc 0%,#c4b5fd 30%,#93c5fd 65%,#6
 
 /* ===== التطبيق كله: بنفسجي زاهٍ متدرج، بلا حدود ملوّنة مختلفة ===== */
 :root{--uG:linear-gradient(90deg,#6d28d9 0%,#9333ea 35%,#c026d3 70%,#a855f7 100%)}
-html,body{background:var(--uG)!important;background-attachment:fixed!important;color:#fff}
+html,body{background:var(--uG)!important;background-attachment:fixed!important;color:#1e1b4b}
 .wrap{color:#fff;text-shadow:0 1px 2px #3b076488}
 .wrap>.mut,.wrap>p.mut,.wrap>div.mut{color:#ede9fe!important}
 .wrap .card,.wrap .card *:not(button):not(.btn){text-shadow:none}
@@ -8298,6 +8298,9 @@ html,body{background:var(--uG)!important;background-attachment:fixed!important;c
 .hdr .ttl,.hdr .ttl b,.hdr b{color:#fff!important}
 .nav{background:var(--uG)!important;border-top:0!important;box-shadow:none!important}
 .homepage,.roompage,.walpage{background:var(--uG)!important}
+/* النص داخل الصفحات البنفسجية أبيض، والنوافذ البيضاء تبقى نصوصها داكنة */
+.nav{color:#fff!important}
+.wrap{color:#fff}
 </style>
 <div id="gate" style="position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Cairo,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#fff">
  <div id="gateBg" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,36,0) 52%,rgba(7,11,36,.8) 70%,rgba(7,11,36,.97) 100%)"></div>
