@@ -7987,6 +7987,13 @@ setInterval(chTick,1000);
 #gate{background:#070b24 center top/cover no-repeat}
 @media (min-aspect-ratio:3/4){#gate{background-size:auto 100%}}
 #gate button{font-family:inherit}
+
+/* ===== توحيد الألوان في كل الأقسام: تدرج واحد للشريط العلوي والسفلي والصفحات الرئيسية ===== */
+:root{--uG:linear-gradient(90deg,#f0abfc 0%,#c4b5fd 30%,#93c5fd 65%,#67e8f9 100%)}
+body{background:linear-gradient(180deg,#f5e8ff,#e0f2fe)!important}
+.hdr,div.top,.gh{background:var(--uG)!important;color:#1e1b4b!important;border-radius:0!important;margin-left:-14px!important;margin-right:-14px!important;border:0!important;box-shadow:none!important}
+.nav{background:var(--uG)!important;border-top:0!important;box-shadow:0 -4px 14px #0f172a22!important}
+.homepage,.roompage{background:var(--uG)!important;border-radius:0!important;margin-left:-14px!important;margin-right:-14px!important;padding-left:14px!important;padding-right:14px!important}
 </style>
 <div id="gate" style="position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Cairo,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#fff">
  <div id="gateBg" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,36,0) 52%,rgba(7,11,36,.8) 70%,rgba(7,11,36,.97) 100%)"></div>
