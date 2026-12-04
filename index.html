@@ -8003,9 +8003,25 @@ body{background:linear-gradient(180deg,#f5e8ff,#e0f2fe)!important}
 .htile .hcomp .hc-k1{left:-2px;top:auto!important;bottom:4px;background:none!important;border:0!important;box-shadow:none!important;width:30px!important;height:30px!important}
 .htile .hcomp .hc-k2{right:4px;top:2px!important;bottom:auto;left:auto;background:none!important;border:0!important;box-shadow:none!important;width:26px!important;height:26px!important}
 /* توحيد الخطوط بين الشريط العلوي والمحتوى والشريط السفلي */
-.hdr{margin-bottom:0!important}
-body{background:linear-gradient(180deg,#f3e8ff 0%,#e0f2fe 100%)!important}
+.hdr{margin-bottom:14px!important}
+html,body{background:linear-gradient(90deg,#f0abfc 0%,#c4b5fd 30%,#93c5fd 65%,#67e8f9 100%)!important}
 .nav{background:linear-gradient(90deg,#f0abfc 0%,#c4b5fd 30%,#93c5fd 65%,#67e8f9 100%)!important;border-top:0!important;box-shadow:none!important}
+
+/* صفحة المحفظة: خلفية كاملة الحواف بنفس تدرج باقي الصفحات */
+.walpage{background:var(--uG)!important;border-radius:0!important;margin-left:-14px!important;margin-right:-14px!important;padding-left:14px!important;padding-right:14px!important;box-shadow:none!important}
+
+/* ===== التطبيق كله: بنفسجي زاهٍ متدرج، بلا حدود ملوّنة مختلفة ===== */
+:root{--uG:linear-gradient(90deg,#6d28d9 0%,#9333ea 35%,#c026d3 70%,#a855f7 100%)}
+html,body{background:var(--uG)!important;background-attachment:fixed!important;color:#fff}
+.wrap{color:#fff;text-shadow:0 1px 2px #3b076488}
+.wrap>.mut,.wrap>p.mut,.wrap>div.mut{color:#ede9fe!important}
+.wrap .card,.wrap .card *:not(button):not(.btn){text-shadow:none}
+.wrap .card{color:var(--tx)}
+.wrap .card .mut{color:#64748b!important}
+.hdr,div.top,.gh{background:var(--uG)!important;color:#fff!important;text-shadow:0 1px 3px #3b0764aa;border:0!important;border-radius:0!important;margin-left:-14px!important;margin-right:-14px!important;box-shadow:none!important}
+.hdr .ttl,.hdr .ttl b,.hdr b{color:#fff!important}
+.nav{background:var(--uG)!important;border-top:0!important;box-shadow:none!important}
+.homepage,.roompage,.walpage{background:var(--uG)!important}
 </style>
 <div id="gate" style="position:fixed;inset:0;z-index:100;display:flex;align-items:flex-end;justify-content:center;direction:rtl;font-family:Cairo,system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;color:#fff">
  <div id="gateBg" style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(7,11,36,0) 52%,rgba(7,11,36,.8) 70%,rgba(7,11,36,.97) 100%)"></div>
