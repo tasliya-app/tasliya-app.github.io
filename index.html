@@ -2319,7 +2319,7 @@ let LEDGER=null;
 function logTx(k,a,w,e){ a=r2(a); if(!a&&!e) return; const t=Date.now(), id="lg_"+t+"_"+Math.random().toString(36).slice(2,6), x={k:k,a:a,t:t,e:r2(e||0)}; if(w) x.w=w;
   try{ const pr=db.doc("data/users/"+uid+"/"+id).set(x); if(pr&&pr.catch) pr.catch(()=>{}); }catch(_){} if(LEDGER) LEDGER.unshift(x); }
 async function spend(n,kind){
-  if(coins<n){ toast(OWNER?"رصيد محفظة الحساب لا يكفي — اسحب من المحفظة الرئيسية":"رصيدك لا يكفي"); return false; }
+  if(coins<n){ toast(OWNER?"رصيد محفظة الحساب لا يكفي":"رصيدك لا يكفي"); return false; }
   await setCoins(coins-n); logTx(kind||"spend",-n); if(kind) await credit("__app__",n,kind); return true;
 }
 function watchCredits(){
@@ -2440,7 +2440,7 @@ function render(){ document.querySelectorAll(".mpop").forEach(x=>x.remove());
     if(!sub){ top.classList.add("hhome"); const grp=el("div","hgrp"); grp.append(frameWrap(av,AF(prof),2)); top.querySelectorAll(":scope>.bell").forEach(x=>grp.append(x)); top.append(grp,ttl,el("span","hsp")); }
     else top.append(ttl,frameWrap(av,AF(prof),2)); a.append(top);
   }
-  if(tab!=="home"&&tab!=="quotes"&&tab!=="facts") homeMusicStop(); if(tab==="home") renderHome(a); else if(tab==="quotes") renderQuotes(a); else if(tab==="facts") renderFacts(a); else if(tab==="rooms") renderRooms(a); else if(tab==="games") renderGames(a); else if(tab==="wallet") renderWalletPage(a);
+  if(tab!=="home"&&tab!=="sayings"&&tab!=="quotes"&&tab!=="facts") homeMusicStop(); if(tab==="home") renderHome(a); else if(tab==="sayings") renderSayings(a); else if(tab==="acts") renderActs(a); else if(tab==="quotes") renderQuotes(a); else if(tab==="facts") renderFacts(a); else if(tab==="rooms") renderRooms(a); else if(tab==="games") renderGames(a); else if(tab==="wallet") renderWalletPage(a);
   else if(tab==="counter") renderCounter(a); else if(tab==="shop") renderShop(a); else if(tab==="dm") renderDM(a); else renderProfile(a);
   const nav=el("div","nav"), homeSet=["home","rooms","games","wallet","counter"];
   [["home","🏠","الرئيسية"],["dm","👥","الأصدقاء"],["shop","🛍️","المتجر"],["me","","ملفي"]].forEach(([k,i,t])=>{
@@ -2534,7 +2534,7 @@ async function idTaken(n){ const d=await db.doc("ids/"+n).get(); if(d.exists) re
 async function idBuy(n){ n=Math.floor(+n); if(!(n>=103&&n<=9999999)) return toast("اكتب رقماً من 103 فما فوق");
   if(prof.pid===n) return toast("هذا هو رقمك الحالي");
   if(await idTaken(n)) return toast("هذا الرقم مباع");
-  const price=idPrice(n); if(!confirm("شراء ID "+n+" بسعر "+fmtc(price)+" ؟")) return;
+  const price=idPrice(n); if(!confirm("الحصول على ID "+n+" بتكلفة "+fmtc(price)+" ؟")) return;
   if(coins<price) return toast("رصيدك لا يكفي");
   try{ await db.runTransaction(async tx=>{ const r=db.doc("ids/"+n), s=await tx.get(r); if(s.exists) throw new Error("taken"); tx.set(r,{uid:uid,t:Date.now()}); }); }
   catch(e){ return toast("هذا الرقم مباع"); }
@@ -2544,29 +2544,28 @@ async function idBuy(n){ n=Math.floor(+n); if(!(n>=103&&n<=9999999)) return toas
   render(); }
 function renderIdShop(a){
   const bal=el("div","card"); bal.style.cssText="display:flex;justify-content:space-between;align-items:center"; bal.append(el("span","mut","رصيدك"),el("b",null,"🪙 "+fmtc(coins))); a.append(bal);
-  a.append(el("p","mut","اختر رقماً مميزاً من 103 فما فوق ليصبح ID دائماً لك. السعر بين 5 و8 مليون نقطة حسب نوع الرقم، والرقم المباع لا يُشترى مرة أخرى."));
+  a.append(el("p","mut","اختر رقماً مميزاً من 103 فما فوق ليصبح ID دائماً لك. رقم مميز تحصل عليه بمكافآتك من المشاركة في الغرف والمسابقات. التكلفة بين 5 و8 مليون نقطة حسب نوع الرقم، والرقم المحجوز لا يتكرر."));
   const g=el("div"); g.style.cssText="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px";
   for(let n=103;n<=112;n++){ const c=el("button"); c.style.cssText="background:var(--card);border:1.5px solid var(--gold);border-radius:14px;padding:12px 6px;color:var(--tx);position:relative;cursor:pointer";
     const num=el("div",null,String(n)); num.style.cssText="font-size:24px;font-weight:900;direction:ltr"; const pr=el("div","mut","🪙 "+fmtc(idPrice(n))); pr.style.fontSize="13px"; const st=el("div","mut","..."); st.style.fontSize="12px";
     c.append(num,pr,st); c.onclick=()=>idBuy(n); g.append(c);
-    idTaken(n).then(t=>{ st.textContent=t?"❌ مباع":"✅ متاح"; if(t){ c.style.opacity=".5"; c.onclick=()=>toast("هذا الرقم مباع"); } }).catch(()=>{ st.textContent=""; }); }
+    idTaken(n).then(t=>{ st.textContent=t?"❌ محجوز":"✅ متاح"; if(t){ c.style.opacity=".5"; c.onclick=()=>toast("هذا الرقم مباع"); } }).catch(()=>{ st.textContent=""; }); }
   a.append(g);
   const row=el("div"); row.style.cssText="display:flex;gap:8px;align-items:center;margin-top:8px";
   const inp=el("input"); inp.type="number"; inp.placeholder="اكتب رقماً آخر"; inp.style.cssText="flex:1;padding:10px;border-radius:12px;border:1px solid var(--gold);background:var(--card);color:var(--tx);font-size:16px";
   const chk=el("button","btn alt","تحقق");
   const out=el("div","mut"); out.style.cssText="margin:8px 0;min-height:22px";
-  chk.onclick=async()=>{ const n=Math.floor(+inp.value); if(!(n>=103)) return out.textContent="اكتب رقماً من 103 فما فوق"; out.textContent="..."; const t=await idTaken(n); out.textContent=(t?"❌ مباع":"✅ متاح")+" • السعر 🪙 "+fmtc(idPrice(n)); if(!t){ const b=el("button","btn","شراء"); b.style.marginTop="6px"; b.onclick=()=>idBuy(n); out.append(el("div"),b); } };
+  chk.onclick=async()=>{ const n=Math.floor(+inp.value); if(!(n>=103)) return out.textContent="اكتب رقماً من 103 فما فوق"; out.textContent="..."; const t=await idTaken(n); out.textContent=(t?"❌ محجوز":"✅ متاح")+" • التكلفة 🪙 "+fmtc(idPrice(n)); if(!t){ const b=el("button","btn","الحصول"); b.style.marginTop="6px"; b.onclick=()=>idBuy(n); out.append(el("div"),b); } };
   row.append(inp,chk); a.append(row,out);
 }
 function renderBgShop(a){ const owned=prof.bgs||[]; const bal=el("div","card"); bal.style.cssText="display:flex;justify-content:space-between;align-items:center"; bal.append(el("span","mut","رصيدك"),el("b",null,"🪙 "+fmtc(coins))); a.append(bal);
-  a.append(el("p","mut","خلفية الغرفة بسعر "+fmtc(BG_PRICE)+" نقطة. بعد الشراء تبقى في مقتنياتك، ويمكنك تطبيقها على أي غرفة تملكها."));
+  a.append(el("p","mut","خلفية الغرفة بتكلفة "+fmtc(BG_PRICE)+" نقطة. بعد الحصول عليها تبقى في مقتنياتك، ويمكنك تطبيقها على أي غرفة تملكها."));
   const g=el("div","bggrid"); BG_LIST.forEach(id=>{ const cell=el("div","bgcell"), im=el("div","bgthumb"); im.style.backgroundImage='url("bg/'+id+'.jpg")'; const have=owned.includes(id);
-    const b=el("button","btn"+(have?" alt":""), have?"✓ تم شراؤها":"شراء — "+fmtc(BG_PRICE)); b.disabled=have;
-    b.onclick=async()=>{ if(!confirm("شراء هذه الخلفية بـ "+fmtc(BG_PRICE)+" نقطة؟")) return; if(!(await spend(BG_PRICE,"shop"))) return;
-      try{ await saveProf({bgs:[...(prof.bgs||[]),id]}); toast("تمت الإضافة إلى مقتنياتك ✓"); render(); }catch(e){ await setCoins(coins+BG_PRICE); toast("تعذر الشراء، أُعيدت النقاط"); } };
+    const b=el("button","btn"+(have?" alt":""), have?"✓ تم الحصول عليها":"الحصول على — "+fmtc(BG_PRICE)); b.disabled=have;
+    b.onclick=async()=>{ if(!confirm("الحصول على هذه الخلفية بـ "+fmtc(BG_PRICE)+" نقطة؟")) return; if(!(await spend(BG_PRICE,"shop"))) return;
+      try{ await saveProf({bgs:[...(prof.bgs||[]),id]}); toast("تمت الإضافة إلى مقتنياتك ✓"); render(); }catch(e){ await setCoins(coins+BG_PRICE); toast("تعذر الحصول، أُعيدت النقاط"); } };
     cell.append(im,b); g.append(cell); }); a.append(g); }
 let SHP=null, shpWatching=false;
-const SHOP_NOTE="💱 1,000,000 نقطة داخل التطبيق = 50,000 دينار";
 function watchShop(){ if(shpWatching) return; shpWatching=true;
   db.collection("shopProducts").onSnapshot(sn=>{ SHP=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((x,y)=>(x.t||0)-(y.t||0)); if(shopTab==="products") render(); }, ()=>{ SHP=SHP||[]; }); }
 function renderProducts(a){
@@ -2579,18 +2578,17 @@ function renderProducts(a){
   const g=el("div","shopgrid");
   list.forEach(p=>{ const c=el("div","scard"); const im=el("img"); im.src=p.img||""; im.alt=p.name||""; im.style.cssText="width:100%;aspect-ratio:1;object-fit:cover;border-radius:14px";
     const hidden=!!p.off||(p.stock||0)<=0;
-    c.append(im, el("b",null,p.name||""), el("div","sprice","🪙 "+fmtc(p.price||0)), el("div","mut",p.off?"⏸ موقوف عن البيع":(hidden?"مخفي — نفد":"المتوفر: "+(p.stock||0))));
+    c.append(im, el("b",null,p.name||""), el("div","sprice","🪙 "+fmtc(p.price||0)), el("div","mut",p.off?"⏸ متوقف مؤقتاً":(hidden?"مخفي — نفد":"المتوفر: "+(p.stock||0))));
     if(OWNER){ const tg=el("button","btn alt",p.off?"▶️ تفعيل العرض":"⏸ إيقاف مؤقت"); tg.onclick=()=>toggleProductOff(p); const eb=el("button","btn alt","✏️ تعديل"); eb.onclick=()=>productSheet(p); c.append(tg,eb); }
-    const b=el("button","btn","شراء"); b.disabled=hidden; b.onclick=()=>buyProduct(p); c.append(b); g.append(c); });
+    const b=el("button","btn","الحصول"); b.disabled=hidden; b.onclick=()=>buyProduct(p); c.append(b); g.append(c); });
   a.append(g);
-  a.append(el("p","mut",SHOP_NOTE));
 }
 async function toggleProductOff(p){ try{ await db.doc("shopProducts/"+p.id).update({off:!p.off}); toast(p.off?"تم تفعيل العرض ✓":"تم إيقاف العرض مؤقتاً ✓"); }catch(e){ toast("تعذر التحديث"); } }
 async function buyProduct(p){
   if(!uid) return;
   if(!p||p.off||(p.stock||0)<=0) return toast("هذا المنتج غير متاح");
   if(coins<p.price) return toast("رصيدك لا يكفي");
-  if(!confirm("شراء "+p.name+" بـ "+fmtc(p.price)+" نقطة؟")) return;
+  if(!confirm("الحصول على "+p.name+" بـ "+fmtc(p.price)+" نقطة؟")) return;
   if(!(await spend(p.price,"shop"))) return;
   let ok=false;
   try{ await db.collection("shopOrders").add({uid:uid,name:prof.name||"",pid:p.id,pname:p.name||"",price:p.price,t:Date.now(),status:"pending"}); ok=true; }catch(e){}
@@ -2602,16 +2600,16 @@ async function buyProduct(p){
 function productSheet(p){
   sheet(p?"✏️ تعديل منتج":"➕ منتج جديد",(c,close)=>{
     const nm=el("input"); nm.placeholder="اسم المنتج"; nm.value=p?(p.name||""):"";
-    const pr=el("input"); pr.type="number"; pr.inputMode="numeric"; pr.placeholder="السعر بالنقاط"; pr.value=p?(p.price||""):"";
+    const pr=el("input"); pr.type="number"; pr.inputMode="numeric"; pr.placeholder="التكلفة بالنقاط"; pr.value=p?(p.price||""):"";
     const st=el("input"); st.type="number"; st.inputMode="numeric"; st.placeholder="عدد البطاقات المتوفرة"; st.value=p?((p.stock!=null)?p.stock:""):"0";
     const on=el("input"); on.type="checkbox"; on.checked=p?!p.off:true;
-    const onL=el("label","mut"); onL.append(on," مُتاح للشراء");
+    const onL=el("label","mut"); onL.append(on," متاح للحصول");
     const f=el("input"); f.type="file"; f.accept="image/*";
     let img=p?(p.img||""):"";
     f.onchange=async()=>{ if(f.files[0]){ try{ img=await idPhotoFrom(f.files[0]); toast("تم تجهيز الصورة ✓"); }catch(e){ toast("تعذر قراءة الصورة"); } } };
     const sv=el("button","btn full","💾 حفظ");
     sv.onclick=async()=>{ const name=nm.value.trim(), price=Math.round(+pr.value), stock=Math.max(0,Math.floor(+st.value||0));
-      if(!name||!(price>0)) return toast("أدخل الاسم والسعر");
+      if(!name||!(price>0)) return toast("أدخل الاسم والتكلفة");
       if(!img) return toast("أضف صورة المنتج");
       const data={name:name,price:price,stock:stock,off:!on.checked,img:img};
       try{ if(p) await db.doc("shopProducts/"+p.id).update(data); else await db.collection("shopProducts").add(Object.assign({t:Date.now()},data)); toast("تم الحفظ ✓"); close(); }catch(e){ toast("تعذر الحفظ"); } };
@@ -2646,7 +2644,7 @@ function renderShop(a){
   [["frames","🖼️ الإطارات"],["verify","✔ التوثيق"],["ids","🆔 ID مميز"],["products","🛒 المنتجات"]].forEach(([k,t])=>{ const b=el("button",shopTab===k?"on":"",t); b.onclick=()=>{ shopTab=k; render(); }; tabs.append(b); }); a.append(tabs); if(shopTab==="products"){ renderProducts(a); return; } if(shopTab==="ids"){ renderIdShop(a); return; }
   if(shopTab==="bgs"){ renderBgShop(a); return; }
   if(shopTab!=="badges"){ const bal=el("div","card"); bal.style.cssText="display:flex;justify-content:space-between;align-items:center"; bal.append(el("span","mut","رصيدك"),el("b",null,"🪙 "+fmtc(coins))); a.append(bal);
-    a.append(el("p","mut","كل عنصر يُشترى لمدة شهر (30 يوماً) ثم ينتهي، ويمكنك شراؤه من جديد بعد انتهائه.")); }
+    a.append(el("p","mut","كل عنصر يُحصل عليه لمدة شهر (30 يوماً) ثم ينتهي، ويمكنك الحصول عليه من جديد بعد انتهائه.")); }
   const E=prof.exp||{};
   const buy=async(key,pr,patch,msg)=>{ if(!(await spend(pr,"shop"))) return; await saveProf(Object.assign({exp:Object.assign({},prof.exp||{},{[key]:Date.now()+MONTH})},patch)); toast(msg); render(); };
   if(shopTab==="frames"){
@@ -2654,16 +2652,16 @@ function renderShop(a){
     Object.keys(FRM).forEach(k=>{ const [n,pr]=FRM[k], owned=hasIt(prof,"f"+k), on=owned&&AF(prof)===k, c=el("div","scard");
       const av=el("div","av"); av.style.cssText="width:64px;height:64px;font-size:30px"; setAv(av,prof.emoji,prof.photo);
       c.append(frameWrap(av,k,5),el("b",null,n),el("div","sprice",owned?"⏳ باقي "+leftDays(E["f"+k])+" يوم":"🪙 "+pr.toLocaleString("en")+" / شهر"));
-      const b=el("button","btn"+(on?" alt":""),on?"إزالة":(owned?"ارتداء":"شراء"));
-      b.onclick=async()=>{ if(!owned) await buy("f"+k,pr,{frame:k},"تم الشراء لمدة شهر وارتداء الإطار ✓"); else{ await saveProf({frame:on?"":k}); render(); } };
+      const b=el("button","btn"+(on?" alt":""),on?"إزالة":(owned?"ارتداء":"الحصول"));
+      b.onclick=async()=>{ if(!owned) await buy("f"+k,pr,{frame:k},"تم الحصول عليه لمدة شهر وارتداء الإطار ✓"); else{ await saveProf({frame:on?"":k}); render(); } };
       c.append(b); g.append(c); });
     a.append(g);
   } else if(shopTab==="verify"){
     a.append(el("p","mut","شارة التوثيق تظهر بجانب اسمك في الغرف والدردشة والملف الشخصي."));
     Object.keys(VER).forEach(k=>{ const [n,pr]=VER[k], owned=hasIt(prof,"v"+k), on=owned&&AV(prof)===k, r=el("div","card room");
       const t=el("div"); t.style.flex="1"; const nm=el("b",null,prof.name+" "); nm.append(vbadge(k,17)); t.append(nm,el("div","mut",n+(owned?" • ⏳ باقي "+leftDays(E["v"+k])+" يوم":" • 🪙 "+pr.toLocaleString("en")+" / شهر")));
-      const b=el("button","btn"+(on?" alt":""),on?"إزالة":(owned?"ارتداء":"شراء"));
-      b.onclick=async()=>{ if(!owned) await buy("v"+k,pr,{verify:k},"تم الشراء لمدة شهر وارتداء التوثيق ✓"); else{ await saveProf({verify:on?"":k}); render(); } };
+      const b=el("button","btn"+(on?" alt":""),on?"إزالة":(owned?"ارتداء":"الحصول"));
+      b.onclick=async()=>{ if(!owned) await buy("v"+k,pr,{verify:k},"تم الحصول عليه لمدة شهر وارتداء التوثيق ✓"); else{ await saveProf({verify:on?"":k}); render(); } };
       r.append(vbadge(k,36),t,b); a.append(r); });
   }
 }
@@ -2858,34 +2856,79 @@ function renderHome(a){
   [["rooms","💬","غرف الدردشة","الدخول إلى الغرف العامة","linear-gradient(145deg,#22d3ee,#2563eb)"],
    ["games","🎮","الألعاب والتسلية","ألعاب ومسابقات","linear-gradient(145deg,#fb923c,#f43f5e)"],
    ["wallet","💰","المحفظة","رصيد النقاط والإهداء","linear-gradient(145deg,#34d399,#0d9488)"],
-   ["counter","⏱️","العداد","تفاصيل العداد والنشاط","linear-gradient(145deg,#c084fc,#4f46e5)"],["quotes","🗣️","أقوال","مقولة كل يوم","linear-gradient(145deg,#f472b6,#a21caf)"],["facts","💡","هل تعلم","معلومة كل يوم","linear-gradient(145deg,#facc15,#f97316)"]].forEach(([k,i,t,sub,bg])=>{
+   ["counter","⏱️","العداد","تفاصيل العداد والنشاط","linear-gradient(145deg,#c084fc,#4f46e5)"],["sayings","📚","أقوال ومعلومات","مقولة ومعلومة كل يوم","linear-gradient(145deg,#f472b6 0%,#8b5cf6 55%,#06b6d4 100%)"],["acts","🏆","نشاطات ومكافآت","تواجد وجوائز وهدايا","linear-gradient(145deg,#f59e0b 0%,#ef4444 55%,#ec4899 100%)"]].forEach(([k,i,t,sub,bg])=>{
     const box=el("div"), b=el("button","htile ht-"+k); b.style.background=bg; const hic=el("div",ART[k]?"hart":"hic",i); if(ART[k]) hic.innerHTML=ART[k]; b.append(hic,el("div","htx",t));
     if(k==="wallet"){ b.append(el("div","hbal","🪙 "+cdisp())); const pl=el("span","hplus","＋"); pl.onclick=e=>{ e.stopPropagation(); sheetWallet(); }; b.append(pl); }
-    b.onclick=()=>{ if(k!=="quotes"&&k!=="facts") homeMusicStop(); tab=k; render(); }; box.append(b,el("div","hsub",sub)); g.append(box); });
+    b.onclick=()=>{ if(k!=="sayings") homeMusicStop(); tab=k; render(); }; box.append(b,el("div","hsub",sub)); g.append(box); });
   w.append(g); a.append(w);
 }
 const KIDS_SVG='<svg viewBox="0 0 120 80" width="96" height="64" xmlns="http://www.w3.org/2000/svg"><g><circle cx="38" cy="42" r="22" fill="#ffd9b0"/><path d="M16 38c0-16 12-24 24-22 12-1 22 8 22 22-8-8-18-10-24-8-8 2-16 2-22 8z" fill="#5b3a1e"/><circle cx="31" cy="44" r="2.6" fill="#222"/><circle cx="45" cy="44" r="2.6" fill="#222"/><path d="M31 52q7 6 14 0" stroke="#c2410c" stroke-width="2.4" fill="none" stroke-linecap="round"/><circle cx="26" cy="50" r="3.4" fill="#fca5a5" opacity=".7"/><circle cx="50" cy="50" r="3.4" fill="#fca5a5" opacity=".7"/><path d="M18 66q20 14 40 0v12h-40z" fill="#3b82f6"/></g><g><circle cx="86" cy="40" r="21" fill="#ffe0bd"/><path d="M65 38c0-18 11-24 22-24s21 8 21 24c-6-10-14-12-21-11-9 1-16 2-22 11z" fill="#7c2d12"/><circle cx="64" cy="48" r="7" fill="#7c2d12"/><circle cx="108" cy="48" r="7" fill="#7c2d12"/><circle cx="79" cy="43" r="2.5" fill="#222"/><circle cx="93" cy="43" r="2.5" fill="#222"/><path d="M80 51q6 5 12 0" stroke="#c2410c" stroke-width="2.3" fill="none" stroke-linecap="round"/><circle cx="74" cy="49" r="3.2" fill="#fca5a5" opacity=".7"/><circle cx="98" cy="49" r="3.2" fill="#fca5a5" opacity=".7"/><path d="M80 18l-7-5 3 9zM92 18l7-5-3 9z" fill="#ec4899"/><path d="M66 64q20 14 40 0v14h-40z" fill="#ec4899"/></g></svg>';
-const EARNL={roombg:"خلفيات الغرف (رفع صورة)",recv:"نقاط مستلمة من المستخدمين",agent:"إهداء مستلم",agency:"إهداء من الوكالة",deduct:"المخصوم من المستخدمين",adjust:"تعديل من الإدارة",support:"الدعم (الهدايا)",rooms:"الغرف (رسوم الإنشاء)",counter:"العداد",games:"رسوم الألعاب",shop:"المتجر",main:"المسحوب من المحفظة الرئيسية",sold:"المباع للمستخدمين",gift:"من الهدايا المستلمة",roomshare:"حصة غرفتك من الهدايا",roulette:"الروليت"};
-const EARNI={roombg:"🖼️",recv:"📥",agent:"🧑‍💼",agency:"🪪",deduct:"↩️",adjust:"🛠️",support:"🎁",rooms:"🏠",counter:"⏱️",games:"🎮",shop:"🛍️",main:"⬇️",sold:"💸",gift:"🎀",roomshare:"🏘️",roulette:"🎰"};
+const EARNL={roombg:"خلفيات الغرف (رفع صورة)",recv:"نقاط مستلمة من المستخدمين",agent:"إهداء مستلم",agency:"إهداء من الوكالة",deduct:"المخصوم من المستخدمين",adjust:"تعديل من الإدارة",support:"الدعم (الهدايا)",rooms:"الغرف (تكلفة الإنشاء)",counter:"العداد",games:"تكلفة اللعب",shop:"المتجر",main:"منقول إلى رصيد الحساب",sold:"مكافآت المستخدمين",gift:"من الهدايا المستلمة",roomshare:"حصة غرفتك من الهدايا",pressWin:"اضغط واربح",owner_reward:"مكافأة المالك",owner_grant:"مكافأة من المالك"};
+const EARNI={roombg:"🖼️",recv:"📥",agent:"🧑‍💼",agency:"🪪",deduct:"↩️",adjust:"🛠️",support:"🎁",rooms:"🏠",counter:"⏱️",games:"🎮",shop:"🛍️",main:"⬇️",sold:"💸",gift:"🎀",roomshare:"🏘️",pressWin:"🎯",owner_reward:"🎁",owner_grant:"🎁"};
 function wfield(icon,label,val){ const r=el("div","wfield"); r.append(el("span","wic",icon),el("span","wlb",label),el("b","wv",val)); return r; }
 function umColor(root){ const K=[["إهداء","g"],["خصم","r"],["هدية","p"],["رسالة","b"],["ذكر","gr"],["إبلاغ","o"]]; root.querySelectorAll("button.umb").forEach(b=>{ const t=b.textContent||""; const k=K.find(x=>t.includes(x[0])); if(k) b.classList.add("umc","umc-"+k[1]); }); }
+/* مكافأة المالك: 5 مليون نقطة ثابتة، مرة كل 24 ساعة، والتحقق من الوقت يتم في قواعد Firebase (app/ownerReward) */
+/* تفصيل محفظة المستخدم: الوارد والصادر من السجل، ومجموع كل قسم، والفرق (الوارد − الصادر) */
+async function walletBreakdown(host){ host.append(el("p","mut","جارٍ التحميل…")); try{ await ledgerLoad(); }catch(e){} host.innerHTML="";
+  const I={},O={}; (LEDGER||[]).forEach(x=>{ if(x.k==="main") return; if(x.a>=0) I[x.k]=r2((I[x.k]||0)+x.a); else O[x.k]=r2((O[x.k]||0)-x.a); });
+  const sumO=o=>r2(Object.values(o).reduce((t,v)=>t+v,0));
+  const block=(title,o,out)=>{ const box=el("div","card wcard"); box.append(el("h3",null,title)); const ks=Object.keys(o).sort((x,y)=>o[y]-o[x]); if(!ks.length) box.append(el("p","mut","لا يوجد."));
+    ks.forEach(k=>{ const w=wfield(EARNI[k]||"•",lgLab(k,out),fmtc(o[k])); w.classList.add("tap"); w.onclick=()=>sheetLedger(k); box.append(w); });
+    const t=el("div","mut"); t.style.cssText="margin-top:10px;font-weight:700"; t.textContent="مجموع "+title+": "+fmtc(sumO(o)); box.append(t); return box; };
+  const ti=sumO(I), to=sumO(O), diff=r2(ti-to);
+  host.append(block("الوارد",I,false), block("الصادر",O,true));
+  const dc=el("div","card wcard"); dc.style.textAlign="center"; dc.append(el("div","mut","الفرق (الوارد − الصادر)"), el("h2",null,(diff>0?"+":"")+fmtc(diff))); host.append(dc); }
+/* منح وخصم المكافآت للمالك: المبلغ يُكتب يدوياً، والخصم يمنع إذا كان رصيد المستخدم لا يكفي */
+async function ownerGrantDeduct(mode,n,v){ const s0=await db.doc("ids/"+n).get(); if(!s0.exists) throw new Error("noid"); const u=s0.data().uid;
+  if(mode==="deduct"){ const w=await db.doc("data/users/"+u+"/wallet").get(); const bal=w.exists?(+w.data().coins||0):0; if(bal<v) throw new Error("low:"+bal); }
+  await db.collection("credits").add({to:u,amt:mode==="grant"?v:-v,kind:mode==="grant"?"owner_grant":"deduct",from:uid,t:Date.now()});
+  if(mode==="grant") EARN.sold=r2((EARN.sold||0)+v); else EARN.deduct=r2((EARN.deduct||0)+v);
+  await walletRef().update({earn:EARN}).catch(()=>{});
+  try{ await notify(u,"info", mode==="grant"?"🎁 منحك المالك "+fmtc(v)+" نقطة مكافأة":"➖ خصم المالك "+fmtc(v)+" نقطة من رصيدك"); }catch(_){}
+  return u; }
+function sheetGrantDeduct(){ sheet("⚖️ منح وخصم المكافآت",(c,close)=>{
+  let mode="grant";
+  const i=el("input"); i.placeholder="ID المستخدم"; i.inputMode="numeric";
+  const who=el("div","mut","");
+  i.oninput=async()=>{ const n=Math.floor(+i.value||0); who.textContent=""; if(n>0){ try{ const s1=await db.doc("ids/"+n).get(); who.textContent=s1.exists?("المستخدم: "+((PROFS[s1.data().uid]||{}).name||"—")):"لا يوجد مستخدم بهذا ID"; }catch(e){} } };
+  const amt=el("input"); amt.placeholder="المبلغ (اكتبه يدوياً)"; amt.inputMode="numeric"; amt.style.marginTop="8px";
+  const modes=el("div"); modes.style.cssText="display:flex;gap:6px;margin-top:8px";
+  const bg=el("button","btn full","🎁 منح"), bd=el("button","btn alt full","➖ خصم");
+  const paint=()=>{ bg.classList.toggle("alt",mode!=="grant"); bd.classList.toggle("alt",mode!=="deduct"); };
+  bg.onclick=()=>{ mode="grant"; paint(); }; bd.onclick=()=>{ mode="deduct"; paint(); }; paint();
+  modes.append(bg,bd);
+  const ok=el("button","btn full","تأكيد"); ok.style.marginTop="10px";
+  ok.onclick=async()=>{ const n=Math.floor(+i.value||0), v=Math.floor(+amt.value||0); if(!(n>0)) return toast("اكتب ID صحيحاً"); if(!(v>0)) return toast("اكتب مبلغاً صحيحاً"); ok.disabled=true;
+    try{ await ownerGrantDeduct(mode,n,v); toast(mode==="grant"?"تم المنح ✓":"تم الخصم ✓"); close(); render(); }
+    catch(e){ const m=String((e&&e.message)||""); if(m==="noid") toast("لا يوجد مستخدم بهذا ID"); else if(m.indexOf("low:")===0) toast("رصيد المستخدم لا يكفي للخصم ("+fmtc(+m.slice(4))+")"); else toast("تعذر التنفيذ"); ok.disabled=false; } };
+  c.append(i,who,amt,modes,ok); }); }
+const OWNER_REWARD=5000000, OWNER_REWARD_MS=86400000;
+async function claimOwnerReward(btn){ if(!OWNER) return; btn.disabled=true;
+  try{ const ref=db.doc("app/ownerReward"); const s=await ref.get(); const last=s.exists?(+s.data().last||0):0; const now=Date.now(); const left=last+OWNER_REWARD_MS-now;
+    if(left>0){ toast("المكافأة التالية بعد حوالي "+Math.ceil(left/3600000)+" ساعة"); btn.disabled=false; return; }
+    await ref.set({last:now,by:uid}); await credit(uid,OWNER_REWARD,"owner_reward"); toast("تم منح "+fmtc(OWNER_REWARD)+" 🪙 ✓"); render(); }
+  catch(e){ toast("تعذر منح المكافأة"); btn.disabled=false; } }
 function renderWalletPage(a){
   if(OWNER){
-    const m=el("div","card wcard"); m.style.textAlign="center"; m.append(el("div","mut","المحفظة الرئيسية"),el("h1",null,"∞"),el("small","mut","عدد النقاط مفتوح — اسحب ما تحتاجه للإهداء والاستخدام"));
-    const inp=el("input"); inp.placeholder="عدد النقاط المراد سحبها"; inp.inputMode="numeric";
-    const wb=el("button","btn full","⬇️ سحب إلى محفظة الحساب"); wb.onclick=async()=>{ const n=Number(inp.value); if(!(n>0)) return toast("أدخل عدداً صحيحاً"); await withdrawMain(n); toast("تم سحب "+fmtc(n)+" 🪙 إلى محفظة الحساب"); render(); };
-    m.append(inp,wb); a.append(m);
-    const c=el("div","card wcard"); c.style.textAlign="center"; c.append(el("div","mut","محفظة الحساب"),el("h1",null,"🪙 "+fmtc(coins)),el("small","mut","منها تُهدي وتستخدم، وإليها تصل الهدايا التطبيق والدعم المستلم — كله رصيد شخصي تصرفه في الدعم والألعاب والشراء"));
-    ["support","gift","roomshare","roulette","rooms","roombg","counter","games","shop","main","sold","deduct","agency","recv"].forEach(k=>{ const w=wfield(EARNI[k],EARNL[k],fmtc(EARN[k]||0)); w.classList.add("tap"); w.onclick=()=>sheetLedger(k); c.append(w); });
-    { const sb=el("button","btn full","📊 الخلاصة (الوارد والصادر)"); sb.style.marginTop="10px"; sb.onclick=sheetSummary; c.append(sb); } a.append(c);
-    const ab=el("button","btn alt full","🪪 شراء وكالة"); ab.style.marginTop="8px"; ab.onclick=sheetBuyAgency; a.append(ab);
-    const o=el("button","btn alt full","👑 لوحة المالك (إهداء النقاط)"); o.onclick=sheetOwner; a.append(o); return;
+    const m=el("div","card wcard"); m.style.textAlign="center"; m.append(el("div","mut","مكافأة المالك"));
+    const rb=el("button"); rb.type="button"; rb.style.cssText="width:150px;height:150px;border-radius:50%;border:6px solid #d4af37;background:radial-gradient(circle,#fff7cc 0%,#f4c430 65%,#b8860b 100%);box-shadow:0 0 0 4px #fff3b0,0 10px 26px rgba(184,134,11,.55);font-weight:800;font-size:16px;color:#4a3200;cursor:pointer;margin:14px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px";
+    rb.append(el("span",null,"🎁"), el("span",null,"منح المكافأة"), el("span",null,fmtc(OWNER_REWARD)+" 🪙"));
+    rb.onclick=()=>claimOwnerReward(rb);
+    m.append(rb, el("small","mut","تُمنح مرة واحدة كل 24 ساعة")); a.append(m);
+    const bal=el("div","card wcard"); bal.style.textAlign="center"; bal.append(el("div","mut","رصيدك الفعلي من النقاط"), el("h1",null,"🪙 "+fmtc(coins)));
+    const IN=["owner_reward","pressWin","support","gift","roomshare","counter","recv"], OUT=["sold","deduct","rooms","roombg","games","shop","agency"];
+    const sec=(title,keys)=>{ const box=el("div","card wcard"); box.append(el("h3",null,title)); let tot=0; keys.forEach(k=>{ const v=+(EARN[k]||0); tot+=v; const w=wfield(EARNI[k]||"•",EARNL[k]||k,fmtc(v)); w.classList.add("tap"); w.onclick=()=>sheetLedger(k); box.append(w); }); const t=el("div","mut"); t.style.cssText="margin-top:10px;font-weight:700"; t.textContent="مجموع "+title+": "+fmtc(r2(tot)); box.append(t); return {box:box,tot:tot}; };
+    const I=sec("الوارد",IN), O=sec("الصادر",OUT);
+    const diff=r2(I.tot-O.tot);
+    const dc=el("div","card wcard"); dc.style.textAlign="center"; dc.append(el("div","mut","الفرق (الوارد − الصادر)"), el("h2",null,(diff>0?"+":"")+fmtc(diff)));
+    const gd=el("button","btn full","⚖️ منح وخصم المكافآت"); gd.style.marginTop="8px"; gd.onclick=sheetGrantDeduct;
+    const sb=el("button","btn alt full","📊 الخلاصة (الوارد والصادر)"); sb.style.marginTop="8px"; sb.onclick=sheetSummary;
+    const o=el("button","btn alt full","👑 مكافآت المالك"); o.style.marginTop="8px"; o.onclick=sheetOwner;
+    a.append(bal,I.box,O.box,dc,gd,sb,o); return;
   }
-  const c=el("div","card wcard"); c.style.textAlign="center"; c.append(artEl("wallet",150),el("h1",null,fmtc(coins)),el("div","mut","رصيد نقاطك"),el("small","mut","الدعم الذي يصلك يُضاف إلى هذا الرصيد وتستطيع صرفه في الدعم والألعاب والمتجر"));
-  { const sp=el("button","btn full wbtn wb-p","🎁 إهداء نقاط إلى صديق"); sp.style.marginTop="12px"; sp.onclick=sheetSendPoints; c.append(sp); }
-  { const cr=el("div"); cr.style.cssText="margin:12px 0 8px"; const b2=el("button","wcoin","🪙 شحن من الوكيل"); b2.onclick=sheetAgents; cr.append(b2); c.append(cr); }
-  ["gift","roomshare","roulette","agent","recv"].forEach(k=>{ if(EARN[k]){ const w=wfield(EARNI[k],EARNL[k],fmtc(EARN[k])); w.classList.add("tap"); w.onclick=()=>sheetLedger(k); c.append(w); } });
-  { const sb=el("button","btn alt full","🧾 آخر الحركات"); sb.style.marginTop="8px"; sb.onclick=sheetSummary; c.append(sb); } a.append(c);
+  const c=el("div","card wcard"); c.style.textAlign="center"; c.append(artEl("wallet",150),el("h1",null,fmtc(coins)),el("div","mut","رصيدك الفعلي من النقاط"));
+  { const sp=el("button","btn full wbtn wb-p","🎁 إهداء نقاط إلى صديق"); sp.style.marginTop="12px"; sp.onclick=sheetSendPoints; c.append(sp); } a.append(c);
+  const bd=el("div"); a.append(bd); walletBreakdown(bd);
 }
 const CNT_MS=24*3600*1000, CNT_REWARD=10;
 function cntFmt(ms){ const s=Math.floor(Math.max(0,ms)/1000), h=Math.floor(s/3600), m=Math.floor(s%3600/60), x=s%60; return [h,m,x].map(v=>String(v).padStart(2,"0")).join(":"); }
@@ -2943,8 +2986,8 @@ function renderCounter(a){
   paint();
   const tm=setInterval(()=>{ if(!c.isConnected){ clearInterval(tm); return; } paint(); },1000);
   btn.onclick=async()=>{ btn.disabled=true; try{
-      if(active){ await setCoins(coins+CNT_DAY_REWARD); logTx("counter",CNT_DAY_REWARD); await saveProf({cntCycle:Date.now()}); toast("🎉 حصلت على "+CNT_DAY_REWARD.toLocaleString("en")+" نقطة من العداد"); }
-      else { await setCoins(coins+CNT_FREE_REWARD); logTx("counter",CNT_FREE_REWARD); await saveProf({cntFree:Date.now()}); toast("🎉 حصلت على "+CNT_FREE_REWARD.toLocaleString("en")+" نقطة من العداد المجاني"); }
+      if(active){ await setCoins(coins+CNT_DAY_REWARD); logTx("counter",CNT_DAY_REWARD); await saveProf({cntCycle:Date.now()}); toast("🎉 حصلت على "+CNT_DAY_REWARD.toLocaleString("en")+" نقطة من العداد"); try{ await notify(uid,"info","🎉 حصلت على "+CNT_DAY_REWARD.toLocaleString("en")+" نقطة من العداد"); }catch(_){} }
+      else { await setCoins(coins+CNT_FREE_REWARD); logTx("counter",CNT_FREE_REWARD); await saveProf({cntFree:Date.now()}); toast("🎉 حصلت على "+CNT_FREE_REWARD.toLocaleString("en")+" نقطة من العداد المجاني"); try{ await notify(uid,"info","🎉 حصلت على "+CNT_FREE_REWARD.toLocaleString("en")+" نقطة من العداد المجاني"); }catch(_){} }
       render();
     }catch(e){ toast("تعذر الاستلام"); btn.disabled=false; } };
 }
@@ -2967,18 +3010,18 @@ function drawTables_old(){
 }
 async function createTable(kind){ if(!(await payEntry())) return; const d=({ludo:freshLudo,xo:freshXO,carrom:freshCarrom})[kind](); return db.collection("tables").add(d).then(r=>openTable(r.id,kind)); }
 function newTable(kind){ closeGame(); openModes(kind); }
-/* لعبة جديدة: إن كان الخصم البشري ما زال في الطاولة تبدأ مباشرة معه (تُخصم الرسوم من الطرفين)، وإلا يظهر أنه غادر */
+/* لعبة جديدة: إن كان الخصم البشري ما زال في الطاولة تبدأ مباشرة معه (تُخصم التكلفة من الطرفين)، وإلا يظهر أنه غادر */
 async function rematchOrNew(kind){ const st=cur, pv=gcPlayers(st).filter(q=>q&&q.uid&&q.uid!==uid&&q.uid!=="bot")[0];
   if(!pv) return newTable(kind);
   let here=false; try{ const v=await db.doc("tables/"+gtid+"/viewers/"+pv.uid).get(); here=v.exists&&Date.now()-((v.data()||{}).t||0)<90000; }catch(e){}
   if(!here) return toast("غادر "+(pv.name||"الخصم")+" الطاولة، ولا يمكن اللعب معه الآن");
-  if(coins<PVP_FEE) return toast("رصيدك لا يكفي لرسوم الدخول");
+  if(coins<PVP_FEE) return toast("رصيدك لا يكفي لتكلفة الدخول");
   if(!(await spend(PVP_FEE,"games"))) return;
   let rid=null;
   try{ const d=freshOf(kind); d.mode="friends"; seatSecond(d,{uid:pv.uid,name:pv.name||"",emoji:pv.emoji||""}); const r=await db.collection("tables").add(clone(d)); rid=r.id;
     await credit(pv.uid,-PVP_FEE,"games"); await notify(pv.uid,"gstart",(prof.name||"صديق")+" بدأ لعبة جديدة معك",{tid:rid,kind:kind,game:GAME_NAME[kind]},"gst_"+rid);
     closeGame(); openTable(rid,kind); }
-  catch(e){ await refundEntry(); toast("تعذر بدء اللعبة الجديدة، أُعيدت الرسوم"); } }
+  catch(e){ await refundEntry(); toast("تعذر بدء اللعبة الجديدة، أُعيدت التكلفة"); } }
 function gstartJoin(n){ try{ db.doc("notifs/"+uid+"/items/"+n.id).delete(); }catch(e){} toast("🎮 "+(n.fromName||"صديق")+" بدأ لعبة جديدة معك"); openTable(n.tid,n.kind); }
 async function endTable(){ const id=gtid, st=cur; closeGame();
   try{ if(st&&st.status==="waiting"&&st.host===uid){ const n=st.kind==="xo"?1+((st.O&&st.O.uid!=="bot")?1:0):Object.values(st.players||{}).filter(q=>q.uid!=="bot").length; if(n<=1){ await setCoins(coins+ENTRY); logTx("games",ENTRY); await credit("__app__",-ENTRY,"games"); } }
@@ -3043,7 +3086,7 @@ function renderRooms(a){
 }
 function openCreate(){
   const o=el("div","ov"); const c=el("div","card sheet");
-  c.append(el("b",null,"غرفة جديدة"),el("div","mut","السعر: "+ROOM_PRICE.toLocaleString("en")+" نقطة"));
+  c.append(el("b",null,"غرفة جديدة"),el("div","mut","التكلفة: "+ROOM_PRICE.toLocaleString("en")+" نقطة"));
   let cover=""; const pv=el("div","cvprev","🖼️"), lb=el("label","btn alt","📷 اختيار صورة الغرفة من الاستوديو"), fi=el("input");
   fi.type="file"; fi.accept="image/*"; fi.style.cssText="position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer";
   lb.style.cssText="position:relative;display:block;text-align:center;margin:8px 0;overflow:hidden"; lb.append(fi);
@@ -3148,15 +3191,15 @@ async function claimGrant(tot,deb,by){ if(OWNER) return; if(claiming){ GRANT_Q={
   catch(e){ console.warn("grant",e); }
   finally{ claiming=false; if(GRANT_Q){ const q=GRANT_Q; GRANT_Q=null; claimGrant(q.tot,q.deb,q.by); } } }
 async function grantTo(u,n){
-  if(coins<n){ toast("رصيد محفظة الحساب لا يكفي — اسحب من المحفظة الرئيسية"); return false; }
+  if(coins<n){ toast("رصيد محفظة الحساب لا يكفي"); return false; }
   await setCoins(coins-n); EARN.sold=r2((EARN.sold||0)+n); logTx("sold",-n,u,n); try{ await walletRef().update({earn:EARN}); }catch(e){}
   const ref=db.doc("grants/"+u), g=await ref.get(), cur=g.exists?g.data():{}; await ref.set(Object.assign({},cur,{total:r2((cur.total||0)+n)})); return true;
 }
 async function debitFrom(u,n){ const ref=db.doc("grants/"+u), g=await ref.get(), cur=g.exists?g.data():{}; await ref.set(Object.assign({},cur,{total:cur.total||0,debit:r2((cur.debit||0)+n),by:uid})); }
 
 /* ===== ledger: detail of every wallet number + summary (personal wallet only) ===== */
-const LGL=Object.assign({},EARNL,{granted:"إهداء من المالك",deducted:"خصم من المالك",giftOut:"هدايا مرسلة",sendOut:"نقاط مرسلة إلى وكيل / المالك",spend:"مشتريات أخرى"});
-const LGO={roombg:"رفع خلفية غرفة",shop:"مشتريات المتجر",games:"رسوم دخول الألعاب",rooms:"رسوم إنشاء الغرف",agency:"رسوم شراء وكالة",roulette:"دخول الروليت"};
+const LGL=Object.assign({},EARNL,{granted:"إهداء من المالك",deducted:"خصم من المالك",giftOut:"هدايا مرسلة",sendOut:"نقاط مرسلة إلى وكيل / المالك",spend:"مصروفات أخرى"});
+const LGO={roombg:"رفع خلفية غرفة",shop:"مقتنيات المتجر",games:"تكلفة دخول الألعاب",rooms:"تكلفة إنشاء الغرف",agency:"تكلفة الوكالة",roulette:"دخول الروليت"};
 const lgLab=(k,out)=>(out&&LGO[k])||LGL[k]||k;
 const lgWho=id=>{ if(!id) return ""; if(id===uid) return "أنت"; if(id==="__app__") return "التطبيق"; const q=PROFS[id]; return q?((q.name||"مستخدم")+(q.pid?" • ID "+q.pid:"")):"مستخدم"; };
 const NOWHO={roulette:1,main:1,spend:1};
@@ -3174,10 +3217,9 @@ function sheetLedger(k){ sheet((EARNI[k]||"")+" "+(LGL[k]||k),async(c,close)=>{
   if(!rows.length&&!hasOp) c.append(el("p","mut","لا توجد حركات بعد."));
   rows.forEach(x=>c.append(lgRow(x)));
   if(hasOp) c.append(lgRow({a:(k==="sold"?-op:op)},"حركات سابقة (قبل تفعيل السجل التفصيلي)",true));
-  if(k==="main") c.append(el("p","mut","المسحوب من المحفظة الرئيسية لا يدخل في الخلاصة."));
   if(tin) c.append(lgTot("إجمالي الوارد",tin,"lgin")); if(tout) c.append(lgTot("إجمالي الصادر",tout,"lgout"));
   const sb=el("button","btn full","📊 الخلاصة (الوارد والصادر)"); sb.style.marginTop="10px"; sb.onclick=()=>{ close(); sheetSummary(); }; c.append(sb);
-  if(k==="agency"&&OWNER){ const ab=el("button","btn alt full","🪪 عرض الوكلاء المشترين"); ab.style.marginTop="8px"; ab.onclick=()=>{ close(); agencySales(); }; c.append(ab); } }); }
+  }); }
 function sheetSummary(){ sheet("📊 الخلاصة — الوارد والصادر",async(c,close)=>{
   const ld=el("div","mut","جارٍ التحميل…"); c.append(ld); await ledgerLoad(); ld.remove();
   const I={},O={}; (LEDGER||[]).forEach(x=>{ if(x.k==="main") return; if(x.a>=0) I[x.k]=r2((I[x.k]||0)+x.a); else O[x.k]=r2((O[x.k]||0)-x.a); });
@@ -3189,18 +3231,13 @@ function sheetSummary(){ sheet("📊 الخلاصة — الوارد والصا�
   sec("⬆️ الصادر",O,"lgout",true); c.append(lgTot("مجموع الصادر",to,"lgout"));
   c.append(lgTot("الصافي (الوارد − الصادر)",r2(ti-to),ti-to>=0?"lgin":"lgout"));
   c.append(lgTot("رصيد المحفظة الحالي",coins,""));
-  if(OWNER) c.append(el("p","mut","المسحوب من المحفظة الرئيسية: "+fmtc(EARN.main||0)+" — لا يدخل في هذه الخلاصة."));
   c.append(el("p","mut","الحركات المسجّلة بالتفصيل تبدأ من هذا التحديث، وما قبله يظهر مجمّعاً باسم «حركات سابقة».")); }); }
 function sheetWallet(){ if(!OWNER) return sheetCharge(); sheet("المحفظة",(c,close)=>{
   c.append(el("h2",null,"🪙 "+fmtc(coins)));
-  if(OWNER){ c.append(el("p","mut","هذا رصيد محفظة الحساب. اسحب من المحفظة الرئيسية (غير المحدودة) من صفحة المحفظة."));
+  if(OWNER){ c.append(el("p","mut","هذا رصيد محفظة الحساب."));
     const b=el("button","btn full","💰 صفحة المحفظة"); b.onclick=()=>{ close(); tab="wallet"; render(); };
     const gb=el("button","btn full","🎁 إهداء نقاط إلى صديق"); gb.style.marginTop="8px"; gb.onclick=()=>{ close(); sheetSendPoints(); };
-    const ab=el("button","btn alt full","🪪 شراء وكالة"); ab.style.marginTop="8px"; ab.onclick=()=>{ close(); sheetBuyAgency(); };
-    const b2=el("button","btn alt full","👑 لوحة المالك"); b2.style.marginTop="8px"; b2.onclick=()=>{ close(); sheetOwner(); }; c.append(b,gb,ab,b2); return; }
-  c.append(el("p","mut","اختر باقة ثم أرسل طلب الشراء. يؤكد المالك الدفع فتصلك العملات تلقائياً."));
-  PKGS.forEach(n=>{ const b=el("button","btn alt full","🪙 "+n+" عملة — طلب شراء"); b.style.marginTop="8px";
-    b.onclick=async()=>{ await db.collection("requests").add({uid,pid:prof.pid,name:prof.name,coins:n,t:Date.now()}); toast("تم إرسال طلبك إلى المالك ✓"); close(); }; c.append(b); });
+    const b2=el("button","btn alt full","👑 مكافآت المالك"); b2.style.marginTop="8px"; b2.onclick=()=>{ close(); sheetOwner(); }; c.append(b,gb,b2); return; }
 }); }
 
 function toggleMusMute(){ musMuted=!musMuted; try{ if(MG2) MG2.gain.value=musMuted?0:musVol; if(musAudio) musAudio.muted=musMuted; }catch(e){} const d=document.getElementById("discb"); if(d) d.classList.toggle("spin",MUS.on&&!musMuted); toast(musMuted?"تم كتم الموسيقى":"تم تشغيل صوت الموسيقى"); }
@@ -3259,11 +3296,10 @@ function idPhotoFrom(file){ return new Promise((res,rej)=>{ const r=new FileRead
     cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height); out=cv.toDataURL("image/jpeg",q); if(out.length<600000) break; m*=.8; q-=.06; } res(out); }; im.src=r.result; }; r.readAsDataURL(file); }); }
 function sheetAgents(){
   if(OWNER) return sheetWallet();
-  sheet("🧑‍💼 الشحن من الوكلاء",(c,close)=>{
-  const hd=el("div","aghead"); hd.append(el("h2","agheadbig","الشحن من الوكلاء")); c.append(hd);
+  sheet("🧑‍💼 مانحي المكافآت",(c,close)=>{
+  const hd=el("div","aghead"); hd.append(el("h2","agheadbig","مانحي المكافآت")); c.append(hd);
     c.append(el("div","mut","رصيدك الحالي: 🪙 "+fmtc(coins)),el("p","mut","اختر وكيلاً لعرض معلوماته، ثم تواصل معه لشحن نقاطك. دفع المبلغ للوكيل يتم خارج التطبيق مباشرةً بينك وبينه."));
     const L=el("div","mut","جارٍ التحميل…"); c.append(L);
-    const buy=el("button","agbuyc","🪪"); buy.title="شراء وكالة"; buy.setAttribute("aria-label","شراء وكالة"); buy.onclick=()=>{ close(); sheetBuyAgency(); }; hd.append(buy);
     const adm=el("button","btn alt full","📨 طلب شحن من الإدارة"); adm.style.marginTop="8px"; adm.onclick=()=>{ close(); sheetChargeAdmin(); }; c.append(adm);
     db.collection("agents").get().then(sn=>{ L.className=""; L.textContent="";  const rows=sn.docs.map(d=>Object.assign({id:d.id},d.data())).sort((x,y)=>(x.t||0)-(y.t||0));
       if(!rows.length){ L.className="mut"; L.textContent="لا يوجد وكلاء حالياً."; return; }
@@ -3280,7 +3316,7 @@ function agentInfo(a){ sheet(a.name||"وكيل",(c,close)=>{
   c.append(el("p","mut","💡 دفع المبلغ للوكيل يتم خارج التطبيق مباشرةً بينك وبينه، والتطبيق ليس طرفاً فيه. داخل التطبيق فقط تُسدَّد نقاط الوكيل للإدارة."));
   const bk=el("button","btn alt full bkp","رجوع إلى قائمة الوكلاء"); bk.style.marginTop="12px"; bk.onclick=()=>{ close(); sheetAgents(); }; c.append(bk); }); }
 function sheetBuyAgency(){
-  sheet("🪪 شراء وكالة",(c,close)=>{
+  sheet("🎁 قناة المكافآت",(c,close)=>{
     c.append(el("p","mut","تصبح وكيلاً معتمداً يظهر اسمك في قائمة الشحن. يُخصم المبلغ من رصيدك ويذهب إلى الإدارة، ثم تراجع الإدارة طلبك وتوافق عليه."));
     const f=(lbl,ph,val)=>{ const w=el("div"); w.append(el("div","mut",lbl)); const i=el("input"); i.placeholder=ph||""; if(val!==undefined) i.value=val; w.append(i); c.append(w); return i; };
     const amt=f("مبلغ الوكالة",""," "+AGENCY_PRICE.toLocaleString("en")+" نقطة"); amt.value=AGENCY_PRICE.toLocaleString("en")+" نقطة"; amt.readOnly=true; amt.style.fontWeight="900"; amt.style.color="var(--gold)";
@@ -3306,7 +3342,7 @@ function sheetBuyAgency(){
       }catch(e){ if(made){ try{ await ref.delete(); }catch(_){} } ok.disabled=false;
         if(/permission|insufficient/i.test(String((e&&e.code)||"")+" "+String((e&&e.message)||e))) toast("القواعد في Firebase تحتاج تحديثاً (ملف firestore.rules)"); else toast("تعذر إرسال الطلب، لم يُخصم أي مبلغ"); } };
     c.append(ok); }); }
-async function agencySales(){ sheet("🪪 الوكلاء المشترون للوكالة",(c,close)=>{
+async function agencySales(){ sheet("🎁 مانحي المكافآت",(c,close)=>{
   const L=el("div","mut","جارٍ التحميل…"); c.append(L);
   db.collection("agent_apps").get().then(sn=>{ const rows=sn.docs.map(d=>d.data()).sort((x,y)=>(y.t||0)-(x.t||0)); L.className=""; L.textContent="";
     c.insertBefore(el("div","mut","المجموع: 🪙 "+fmtc(rows.reduce((s,x)=>s+(x.paid||0),0))+" من "+rows.length+" طلب"),L);
@@ -3346,20 +3382,20 @@ async function resolveRecipient(v){
 function sheetSendPoints(){
   sheet("📤 إرسال نقاط",(c,close)=>{
     const bal=el("div","mut"), setBal=()=>{ bal.textContent="رصيدك: 🪙 "+fmtc(coins); }; setBal(); c.append(bal);
-    c.append(el("p","mut",OWNER?"أهدِ النقاط إلى أي مستخدم برقم الـ ID أو من أصدقائك.":"يمكنك الإهداء إلى أي مستخدم (حد يومي 10,000 نقطة) أو إلى الوكيل بلا حد."));
+    c.append(el("p","mut",OWNER?"أهدِ النقاط إلى أي مستخدم برقم الـ ID أو من أصدقائك.":"يمكنك الإهداء إلى أي مستخدم (حد يومي 10,000 نقطة)."));
     const chips=el("div","chips"); c.append(chips);
     let target=null; const found=el("div");
     const run=async v=>{ target=null; found.innerHTML=""; found.append(el("p","mut","جارٍ البحث…")); let r; try{ r=await resolveRecipient(v); }catch(e){ r={err:"تعذر البحث"}; } found.innerHTML="";
       if(r.err){ found.append(el("p","mut","⚠️ "+r.err)); return; } target=r;
       const card=el("div","card room"), av=el("div","av"); setAv(av,r.p.emoji,r.p.photo); const t=el("div"); t.style.flex="1"; t.append(el("b",null,r.p.name),el("div","mut",(r.role==="owner"?"👑 المالك":"👤 مستخدم")+" • ID: "+r.p.pid)); card.append(frameWrap(av,AF(r.p),3),t); found.append(card); };
-    const sbx=searchBar("ID الوكيل أو المالك…",run,()=>{ found.innerHTML=""; target=null; });
+    const sbx=searchBar("ID المستخدم…",run,()=>{ found.innerHTML=""; target=null; });
     const addChip=(label,pid)=>{ const b=el("button","chip",label); b.onclick=()=>{ sbx.inp.value=String(pid); run(String(pid)); }; chips.append(b); };
     db.doc("app/owner").get().then(o=>{ if(o.exists&&o.data().pid!=null) addChip("👑 المالك",o.data().pid); }).catch(()=>{});
     if(OWNER) (FR||[]).slice(0,12).forEach(f=>{ const P0=PROFS[f.uid]||{}; if(P0.pid) addChip("👤 "+(P0.name||"صديق"),P0.pid); });
     c.append(sbx.w,found);
     const w=el("div","owrow"); w.append(el("b",null,"عدد النقاط")); const am=el("input"); am.placeholder="عدد النقاط"; am.inputMode="numeric";
     const b=el("button","btn full","📤 إرسال");
-    b.onclick=async()=>{ if(!target) return toast("اختر الوكيل أو المالك أولاً"); const n=normNum(am.value); if(!(n>0)) return toast("أدخل عدداً صحيحاً أكبر من صفر"); if(n>coins) return toast("رصيدك "+fmtc(coins)+" فقط");
+    b.onclick=async()=>{ if(!target) return toast("اختر المستخدم أولاً"); const n=normNum(am.value); if(!(n>0)) return toast("أدخل عدداً صحيحاً أكبر من صفر"); if(n>coins) return toast("رصيدك "+fmtc(coins)+" فقط");
       if(!confirm("إرسال "+fmtc(n)+" نقطة إلى "+target.p.name+"؟")) return;
       b.disabled=true; try{ if(await userSend(target,n)){ toast("تم إرسال "+fmtc(n)+" نقطة إلى "+target.p.name+" ✓"); am.value=""; } }catch(e){ toast("تعذر الإرسال، لم يُخصم شيء"); } b.disabled=false; setBal(); };
     w.append(am,b); c.append(w); }); }
@@ -3468,13 +3504,13 @@ function myItemsSheet(){ const o=el("div","ov"), p=el("div","gpanel"); o.append(
     const on=isF?AF(prof)===key:AV(prof)===key; const b=el("button","btn"+(on?" alt":""),on?"إزالة":"ارتداء");
     b.onclick=async()=>{ await saveProf(isF?{frame:on?"":key}:{verify:on?"":key}); o.remove(); toast(on?"تمت الإزالة":"تم الارتداء ✓"); render(); };
     row.append(b); p.append(row); });
-  if(!any) p.append(el("p","mut","لا توجد عناصر مفعّلة الآن. اشترِ إطاراً أو توثيقاً من المتجر بالنقاط."));
+  if(!any) p.append(el("p","mut","لا توجد عناصر مفعّلة الآن. احصل على إطار أو توثيق من المتجر بالنقاط."));
 }
 function renderBadges(a){
   const o=prof.owned||[];
   ITEMS.forEach(([e,n,p],i)=>{ const d=el("div","card room"); d.append(el("div","av",e));
     const t=el("div"); t.style.flex="1"; t.append(el("b",null,n),el("div","mut",o.includes(i)?"تملكه":"🪙 "+p)); d.append(t);
-    const b=el("button","btn",o.includes(i)?(prof.badge===e?"مُفعّل":"ارتداء"):"شراء");
+    const b=el("button","btn",o.includes(i)?(prof.badge===e?"مُفعّل":"ارتداء"):"الحصول");
     b.onclick=async()=>{ if(!o.includes(i)){ if(!(await spend(p,"shop"))) return; prof.owned=[...o,i]; }
       prof.badge=e; await db.doc("profiles/"+uid).update({badge:prof.badge,owned:prof.owned}); render(); };
     d.append(b); a.append(d); });
@@ -3607,18 +3643,25 @@ function ownerSetPid(u){ const P0=PROFS[u]||{}; sheet("🆔 تغيير الـ ID
       toast("تم تغيير الـ ID إلى "+n); close(); }catch(e){ toast("تعذر الحفظ"); } }; c.append(b); }); }
 /* ===== تتبع ساعات التواجد داخل الغرف ومنح النقاط ===== */
 const PRH_MS=3600000;
-let PRT={h:0,ms:0,last:0,b:{}};
+let PRT={last:0,b:{},f:{},ready:false,loading:false};
+/* تحميل ما هو محفوظ على الخادم أولا، حتى لا يُكتب فوقه بعد إعادة فتح التطبيق */
+async function prLoadT(){ if(PRT.loading||!uid) return; PRT.loading=true; try{ const x=await db.doc("prhours/"+uid).get(); const d=x.exists?x.data():{}; PRT.b=Object.assign({},d.b||{},PRT.b); PRT.f=Object.assign({},d.f||{},PRT.f); PRT.ready=true; }catch(e){} PRT.loading=false; }
 function prTickT(){ try{ if(!uid||!room||document.hidden){ PRT.last=0; return; }
+  if(!PRT.ready){ prLoadT(); PRT.last=0; return; }
   const now=Date.now(), h=Math.floor(now/PRH_MS)*PRH_MS, dt=PRT.last?Math.min(now-PRT.last,120000):0; PRT.last=now;
-  if(PRT.h!==h){ PRT.h=h; PRT.ms=0; }
-  PRT.ms+=dt; if(!PRT.b) PRT.b={};
-  PRT.b["h"+h]=PRT.ms; const b={}; Object.keys(PRT.b).forEach(k=>{ if(+k.slice(1)>=h-25*PRH_MS) b[k]=PRT.b[k]; }); PRT.b=b;
-  if(dt>0) db.doc("prhours/"+uid).set({b:b,t:now}).catch(()=>{});
+  if(dt<=0) return;
+  const k="h"+h; if(!PRT.f[k]) PRT.f[k]=now-dt; PRT.b[k]=(+PRT.b[k]||0)+dt;
+  Object.keys(PRT.b).forEach(x=>{ if(+x.slice(1)<h-26*PRH_MS){ delete PRT.b[x]; delete PRT.f[x]; } });
+  db.doc("prhours/"+uid).set({b:PRT.b,f:PRT.f,t:now}).catch(()=>{});
  }catch(e){} }
 setInterval(prTickT,60000);
-function prCount(b,now){ let ms=0; Object.keys(b||{}).forEach(k=>{ if(+k.slice(1)>=now-24*PRH_MS) ms+=(+b[k])||0; }); return Math.floor(ms/PRH_MS); }
-async function prStatT(u){ const now=Date.now(); let b={}; try{ const x=await db.doc("prhours/"+u).get(); if(x.exists) b=x.data().b||{}; }catch(e){}
-  const hours=prCount(b,now);
+/* عدد الساعات المكتملة خلال آخر 24 ساعة: الدقائق تُجمع من أي وقت، والباقي (أقل من ساعة) يبقى 24 ساعة من أول دقيقة فيه ثم يُشطب */
+function prCount(b,f,now){ const list=Object.keys(b||{}).map(k=>({h:+k.slice(1), ms:(+b[k])||0, f:(f&&f[k])||(+k.slice(1))})).sort((x,y)=>x.h-y.h);
+  let pool=0, ps=0, hrs=0;
+  list.forEach(x=>{ if(pool>0 && x.f>ps+24*PRH_MS) pool=0; if(pool<=0){ pool=0; ps=x.f; } pool+=x.ms; while(pool>=PRH_MS){ pool-=PRH_MS; if(x.h>=now-24*PRH_MS) hrs++; } });
+  return hrs; }
+async function prStatT(u){ const now=Date.now(); let b={}, f={}; try{ const x=await db.doc("prhours/"+u).get(); if(x.exists){ b=x.data().b||{}; f=x.data().f||{}; } }catch(e){}
+  const hours=prCount(b,f,now);
   const g=await db.doc("grants/"+u).get(), list=(g.exists&&Array.isArray(g.data().presG))?g.data().presG:[];
   const recent=list.filter(x=>x.t>now-24*PRH_MS), granted=recent.reduce((a,x)=>a+(x.h||0),0);
   return {hours:hours, granted:granted, avail:Math.max(0,Math.min(hours,3)-granted), list:recent}; }
@@ -3636,7 +3679,7 @@ async function openHoursPanel(){ if(!(OWNER||window.IS_SUPER)) return;
   const now=Date.now(); let docs=[];
   try{ const sn=await db.collection("prhours").where("t",">",now-24*PRH_MS).get(); docs=sn.docs; }catch(e){ L.textContent="تعذر التحميل"; return; }
   const rows=[];
-  for(const d of docs){ const u=d.id, hrs=prCount(d.data().b||{},now); if(hrs<1) continue;
+  for(const d of docs){ const u=d.id, hrs=prCount(d.data().b||{},d.data().f||{},now); if(hrs<1) continue;
     let recent=[]; let granted=0; try{ const g=await db.doc("grants/"+u).get(); const lst=(g.exists&&Array.isArray(g.data().presG))?g.data().presG:[]; recent=lst.filter(z=>z.t>now-24*PRH_MS); granted=recent.reduce((a,z)=>a+(z.h||0),0); }catch(e){}
     const avail=Math.max(0,Math.min(hrs,3)-granted); if(avail>0) rows.push({u:u,hrs:hrs,avail:avail,recent:recent}); }
   L.innerHTML="";
@@ -3656,7 +3699,7 @@ async function userAdmin(u){ const P=PROFS[u]||{}; let bal=0, banned=false, emai
       const gb=el("button","btn full alt","🎁 منح 5 نقاط (ساعة واحدة)"); gb.style.marginTop="6px"; gb.disabled=PS.avail<=0;
       gb.onclick=async()=>{ gb.disabled=true; try{ PS.list=await prGrantT(u,PS.list); PS.granted+=1; PS.avail-=1; pw.textContent="⏱ ساعات التواجد (آخر 24 ساعة): "+PS.hours+" • ممنوح: "+PS.granted+" • متاح: "+PS.avail+" ساعة"; toast("تم المنح ✓"); }catch(e){ toast("تعذر المنح"); } gb.disabled=PS.avail<=0; };
       c.append(gb); }
-    if(OWNER||window.IS_SUPER){ const er=el("div","mut","📧 البريد: "+(email||"غير محفوظ — يظهر بعد أن يسجّل المستخدم دخوله مرة أخرى")); c.append(er); if(email){ const cp=el("button","btn full alt","📋 نسخ البريد"); cp.style.marginTop="6px"; cp.onclick=()=>{ try{ navigator.clipboard.writeText(email).then(()=>toast("تم نسخ البريد")).catch(()=>toast(email)); }catch(e){ toast(email); } }; c.append(cp); } } const srcL=el("div","mut","مصدر النقاط: جارٍ التحميل…"); c.append(srcL); (async()=>{ try{ const q=await db.collection("data/users/"+u).orderBy("t","desc").limit(100).get(); const inc=q.docs.map(d=>d.data()).filter(x=>x.w&&x.a>0).slice(0,5); const kn={agent:"🪙 شحن من الوكيل",roomshare:"🎁 حصة غرفة",adjust:"⚙️ تعديل",recv:"💸 تحويل من مستخدم"}; srcL.textContent=""; srcL.append("مصدر النقاط:"); if(!inc.length){ srcL.append(" لا توجد تحويلات واردة"); } else inc.forEach(x=>{ const pn=(PROFS[x.w]&&PROFS[x.w].name)||("ID "+String(x.w).slice(0,6)); srcL.append(el("span","admln",(kn[x.k]||x.k)+": "+pn+" (+"+fmtc(x.a)+")")); }); }catch(e){ srcL.textContent="مصدر النقاط: تعذر التحميل"; } })();
+    if(OWNER||window.IS_SUPER){ const er=el("div","mut","📧 البريد: "+(email||"غير محفوظ — يظهر بعد أن يسجّل المستخدم دخوله مرة أخرى")); c.append(er); if(email){ const cp=el("button","btn full alt","📋 نسخ البريد"); cp.style.marginTop="6px"; cp.onclick=()=>{ try{ navigator.clipboard.writeText(email).then(()=>toast("تم نسخ البريد")).catch(()=>toast(email)); }catch(e){ toast(email); } }; c.append(cp); } } const srcL=el("div","mut","مصدر النقاط: جارٍ التحميل…"); c.append(srcL); (async()=>{ try{ const q=await db.collection("data/users/"+u).orderBy("t","desc").limit(100).get(); const inc=q.docs.map(d=>d.data()).filter(x=>x.w&&x.a>0).slice(0,5); const kn={agent:"🎁 مكافأة من مانح",roomshare:"🎁 حصة غرفة",adjust:"⚙️ تعديل",recv:"💸 تحويل من مستخدم"}; srcL.textContent=""; srcL.append("مصدر النقاط:"); if(!inc.length){ srcL.append(" لا توجد تحويلات واردة"); } else inc.forEach(x=>{ const pn=(PROFS[x.w]&&PROFS[x.w].name)||("ID "+String(x.w).slice(0,6)); srcL.append(el("span","admln",(kn[x.k]||x.k)+": "+pn+" (+"+fmtc(x.a)+")")); }); }catch(e){ srcL.textContent="مصدر النقاط: تعذر التحميل"; } })();
     const row=(t,f,alt)=>{ const b=el("button","btn full"+(alt?" alt":""),t); b.style.marginTop="8px"; b.onclick=f; c.append(b); };
     row(banned?"✅ رفع الحظر":"🚫 حظر من التطبيق",async()=>{ try{ if(banned) await db.doc("bans/"+u).delete(); else await db.doc("bans/"+u).set({t:Date.now(),by:uid}); toast(banned?"رُفع الحظر":"تم الحظر"); close(); }catch(e){ toast("تعذر التنفيذ"); } },!banned);
     if(OWNER){ row("✏️ تغيير الاسم",()=>{ close(); ownerRename(u); },true); row("🆔 تغيير الـ ID",()=>{ close(); ownerSetPid(u); },true); }
@@ -3891,7 +3934,7 @@ const rlRound=()=>(RL.state&&RL.state.round)||1;
 const rlPath=s=>"rooms/"+room.id+"/"+s;
 function rlPlayers(){ const rd=rlRound(); return (RL.all||[]).filter(x=>x.round===rd).sort((a1,b1)=>(a1.t-b1.t)||(a1.uid<b1.uid?-1:1)).slice(0,4); }
 function rlStop(){ if(RL.unsubP){ RL.unsubP(); RL.unsubP=null; } if(RL.unsubS){ RL.unsubS(); RL.unsubS=null; } RL.timers.forEach(clearTimeout); RL.timers=[]; RL.all=[]; RL.state=null; RL.draw=null; RL.resolving={}; RL.spin=null; RL.result=null; RL.rot=0; const o=document.getElementById("rlov"); if(o) o.remove(); }
-function rlWatch(){ rlStop(); const rid=room.id;
+function rlWatch(){ rlStop(); return; const rid=room.id;
   RL.unsubP=db.collection("rooms/"+rid+"/rlp").onSnapshot(sn=>{ if(!room||room.id!==rid) return; RL.all=sn.docs.map(d=>d.data()); rlUpdate(); });
   RL.unsubS=db.doc("rooms/"+rid+"/roulette/state").onSnapshot(sn=>{ if(!room||room.id!==rid) return; RL.state=sn.exists?sn.data():null; rlOnState(); rlUpdate(); }); }
 function rlUpdate(){ if(!room) return; const pl=rlPlayers(), rd=rlRound();
@@ -3925,6 +3968,79 @@ async function rlCancel(){ const rd=rlRound(), pl=rlPlayers(); if(!pl.length||!c
   try{ const st=await db.doc(rlPath("roulette/state")).get(), cur=st.exists?(st.data().round||1):1; if(cur!==rd) return;
     await db.doc(rlPath("roulette/state")).set({round:rd+1,last:{cancel:true,round:rd,t:Date.now()}}); await Promise.all(pl.map(q=>credit(q.uid,RL_FEE,"roulette"))); }catch(e){ toast("تعذر الإلغاء"); } }
 const RLC=["#ef4444","#3b82f6","#22c55e","#f59e0b"];
+/* ---- أقوال ومعلومات: صفحة واحدة فيها المقولة والمعلومة ---- */
+function renderSayings(a){ homeMusicStart(); loadArFont();
+  const h=el("div"); h.style.cssText="text-align:center;margin:6px 0 4px;font-size:22px;font-weight:900;background:linear-gradient(90deg,#f472b6,#8b5cf6,#06b6d4);-webkit-background-clip:text;background-clip:text;color:transparent";
+  h.textContent="📚 أقوال ومعلومات"; a.append(h); renderQuotes(a); renderFacts(a); }
+
+/* ---- ساعات التواجد التلقائية: 5 نقاط لكل ساعة، حتى 3 ساعات في كل دورة 24 ساعة ---- */
+const PA_MS=86400000, PA_AMT=5, PA_MAX=3;
+const PA={cyc:null,loaded:false,busy:false};
+async function presAutoLoad(){ if(PA.loaded||!uid) return; try{ const s0=await db.doc("presAuto/"+uid).get(); PA.cyc=s0.exists?s0.data():null; PA.loaded=true; }catch(e){} }
+function presCycleMinutes(start){ const from=Math.floor(start/PRH_MS)*PRH_MS; let ms=0; Object.keys(PRT.b||{}).forEach(k=>{ if(+k.slice(1)>=from) ms+=(+PRT.b[k])||0; }); return Math.floor(ms/60000); }
+function presState(){ const c=PA.cyc; if(!c||!(Date.now()-(+c.start||0)<PA_MS)) return {active:false,minutes:0,n:0}; return {active:true,minutes:presCycleMinutes(+c.start),n:+c.n||0,start:+c.start}; }
+async function presAutoCheck(){ if(!uid||!PRT.ready||PA.busy) return; PA.busy=true;
+  try{ await presAutoLoad(); const now=Date.now(), ref=db.doc("presAuto/"+uid); let cyc=PA.cyc;
+    const active=cyc&&(now-(+cyc.start||0))<PA_MS;
+    if(!active){ const present=!!room&&PRT.last&&(now-PRT.last)<120000; if(!present) return;
+      const nc={start:now,n:0,stamp:String(now)}; await ref.set(nc); PA.cyc=nc; return; }
+    const minutes=presCycleMinutes(+cyc.start), done=Math.min(PA_MAX,Math.floor(minutes/60));
+    while((+cyc.n||0)<done){ const st=String(Date.now()); const nx={start:+cyc.start,n:(+cyc.n||0)+1,stamp:st};
+      await ref.set(nx); await db.doc("credits/pa_"+uid+"_"+st).set({to:uid,from:uid,amt:PA_AMT,kind:"presAuto",stamp:st,t:Date.now()});
+      cyc=nx; PA.cyc=nx; toast("⏱️ حصلت على "+PA_AMT+" نقاط مكافأة ساعة من التواجد");
+      await notify(uid,"info","⏱️ حصلت على "+PA_AMT+" نقاط مكافأة ساعة من التواجد داخل الغرفة"); }
+  }catch(e){ console.warn("presAutoCheck",e&&e.message); } finally{ PA.busy=false; } }
+setInterval(()=>presAutoCheck(),60000);
+function leftText(start){ const ms=(+start+PA_MS)-Date.now(); if(ms<=0) return "قليل"; const h=Math.floor(ms/3600000), m=Math.floor((ms%3600000)/60000); return h+" ساعة و"+m+" دقيقة"; }
+
+/* ---- نشاطات ومكافآت ---- */
+async function renderActs(a){
+  const hd=el("div"); hd.style.cssText="text-align:center;margin:6px 0 10px";
+  const ht=el("div"); ht.textContent="🏆 نشاطات ومكافآت"; ht.style.cssText="font-size:22px;font-weight:900;background:linear-gradient(90deg,#f59e0b,#ef4444,#ec4899);-webkit-background-clip:text;background-clip:text;color:transparent"; hd.append(ht); a.append(hd);
+
+  const card=el("div","card wcard"); card.style.cssText="padding:16px;background:linear-gradient(145deg,#eff6ff,#ecfeff);border:2px solid #93c5fd";
+  const t1=el("div"); t1.style.cssText="font-weight:900;font-size:17px;color:#1e3a8a"; t1.textContent="⏱️ تواجدك داخل الغرف"; card.append(t1);
+  const track=el("div"); track.style.cssText="position:relative;height:44px;border-radius:999px;border:3px solid #2563eb;background:rgba(255,255,255,.55);margin:22px 0 10px;overflow:visible";
+  const fill=el("div"); fill.style.cssText="position:absolute;left:0;top:0;bottom:0;width:0%;border-radius:999px;background:linear-gradient(90deg,#2563eb,#06b6d4);transition:width .9s ease;box-shadow:0 0 16px rgba(37,99,235,.55)";
+  track.append(fill);
+  [33.333,66.666,100].forEach((pos,idx)=>{ const dot=el("div"); dot.dataset.k=String(idx+1); dot.style.cssText="position:absolute;top:50%;left:"+pos+"%;width:24px;height:24px;margin:-12px 0 0 -12px;border-radius:50%;background:#fff;border:3px solid #2563eb;box-shadow:0 2px 8px rgba(0,0,0,.2);z-index:2"; track.append(dot); });
+  card.append(track);
+  const labels=el("div"); labels.style.cssText="display:flex;justify-content:space-between;font-size:12px;font-weight:800;color:#1e3a8a"; ["1 ساعة","2 ساعة","3 ساعات"].forEach(x=>labels.append(el("span",null,x+" · 5 🪙"))); card.append(labels);
+  const cap=el("div"); cap.style.cssText="margin-top:10px;font-weight:700;color:#0f766e"; cap.textContent="تحصل عليها من خلال التواجد داخل الغرفة"; card.append(cap);
+  const st=el("div"); st.style.cssText="margin-top:6px;font-size:13px;color:#334155"; card.append(st);
+  a.append(card);
+
+  const paint=()=>{ const s=presState(); fill.style.width=(s.active?Math.min(180,s.minutes)/180*100:0)+"%";
+    track.querySelectorAll("[data-k]").forEach(d=>{ const k=+d.dataset.k; const done=s.active&&(s.n>=k||s.minutes>=60*k); d.style.background=done?"#2563eb":"#fff"; });
+    st.textContent=!s.active?"ابدأ التواجد داخل أي غرفة لتبدأ الدورة. الحد 3 ساعات كل 24 ساعة.":(s.n>=PA_MAX?"اكتملت الساعات الثلاث. يبدأ الشريط من جديد بعد "+leftText(s.start):"الدورة جارية: "+Math.floor(s.minutes/60)+" من 3 ساعات"); };
+  paint(); const tm=setInterval(()=>{ if(!track.isConnected){ clearInterval(tm); return; } paint(); },4000);
+  await presAutoLoad(); paint();
+
+  const g=el("div","card wcard"); g.style.cssText="padding:16px;background:linear-gradient(145deg,#fde68a,#f59e0b);color:#422006;border:2px solid #d97706";
+  const gt=el("div"); gt.style.cssText="font-weight:900;font-size:18px"; gt.textContent="🎯 اضغط واربح"; const gs=el("div"); gs.style.cssText="font-weight:700;margin-top:4px"; gs.textContent="تحصل عليها من خلال النقر داخل الغرفة";
+  const gst=el("div"); gst.style.cssText="margin-top:8px;font-weight:800"; g.append(gt,gs,gst); a.append(g);
+  let last=0; try{ const pw=await db.doc("pressWin/"+uid).get(); last=pw.exists?(+pw.data().last||0):0; }catch(e){}
+  const left=last+PW_MS-Date.now(); gst.textContent=left>0?"تعود بعد حوالي "+Math.ceil(left/3600000)+" ساعة":"متاحة الآن. اضغطها داخل الغرفة";
+
+  const rc=el("div","card wcard"); rc.style.cssText="padding:14px"; const rh=el("div"); rh.style.cssText="font-weight:900;font-size:17px;color:#7c2d12"; rh.textContent="🎁 المكافآت التي حصلت عليها"; rc.append(rh); a.append(rc);
+  await ledgerLoad();
+  const KN={presAuto:"⏱️ ساعة تواجد",pressWin:"🎯 اضغط واربح",counter:"⏳ العداد",owner_reward:"🎁 مكافأة المالك",owner_grant:"🎁 مكافأة من المالك",presence:"⏱️ مكافأة التواجد"};
+  const rows=(LEDGER||[]).filter(x=>KN[x.k]&&x.a>0).slice(0,30);
+  if(!rows.length) rc.append(el("p","mut","لا توجد مكافآت بعد."));
+  rows.forEach(x=>{ const r=el("div"); r.style.cssText="display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid rgba(0,0,0,.08)"; r.append(el("span",null,KN[x.k]+" • "+dFmt(x.t)), el("b",null,"+"+fmtc(x.a))); rc.append(r); });
+}
+
+/* ---- اضغط واربح: جائزة مجانية صغيرة (1-4 نقاط) مرة كل 24 ساعة لكل مستخدم، والتحقق على الخادم ---- */
+const PW_MS=86400000;
+function prWinBtn(){ const b=el("button"); b.type="button"; b.id="prwin"; b.style.cssText="width:96px;height:96px;border-radius:50%;border:4px solid #d4af37;background:radial-gradient(circle,#fff7cc 0%,#f4c430 65%,#b8860b 100%);box-shadow:0 0 0 3px #fff3b0,0 6px 16px rgba(184,134,11,.5);font-weight:800;font-size:12px;color:#4a3200;cursor:pointer;margin:8px auto;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;position:relative;z-index:2";
+  b.append(el("span",null,"🎯"), el("span",null,"اضغط واربح"), el("span",null,"1–4 🪙")); b.onclick=()=>prWinClaim(b); return b; }
+async function prWinClaim(b){ if(!uid||b.disabled) return; b.disabled=true;
+  try{ const ref=db.doc("pressWin/"+uid); const s=await ref.get(); const last=s.exists?(+s.data().last||0):0; const left=last+PW_MS-Date.now();
+    if(left>0){ toast("تعود بعد حوالي "+Math.ceil(left/3600000)+" ساعة"); return; }
+    const now=Date.now(), st=String(now), amt=1+Math.floor(Math.random()*4);
+    await ref.set({last:now,stamp:st}); await db.doc("credits/pw_"+uid+"_"+st).set({to:uid,from:uid,amt:amt,kind:"pressWin",stamp:st,t:now});
+    toast("ربحت "+amt+" 🪙 ✓"); try{ await notify(uid,"info","🎯 ربحت "+amt+" نقاط من اضغط واربح في الغرفة"); }catch(_){} }
+  catch(e){ toast("تعذر التنفيذ"); } finally{ b.disabled=false; } }
 /* ---- wheel of fortune (replaces the room roulette) ---- */
 const WHEEL_FEE=10000, WHEEL_BIG=50000;
 const WH_COLS=["#f43f5e","#f59e0b","#22c55e","#06b6d4","#6366f1","#ec4899","#84cc16","#f97316"];
@@ -3932,7 +4048,7 @@ let WH={rid:null,unS:null,unA:null,state:null,apps:[],seen:"",winSeen:"",init:0,
 const whPrizes=()=>GIFTS.filter(g=>g[2]>=1000).sort((a1,b1)=>a1[2]-b1[2]).slice(5).filter(g=>g[1]!=="صندوق ذهب").map(g=>({name:g[1],emo:g[0],key:g[6],price:g[2],g:g,w:g[2]>=100000?0.5:Math.max(1,Math.round(100000/g[2]))}));
 function whPath(x){ return "rooms/"+WH.rid+"/wheel/"+x; }
 function wheelStop(){ try{ if(WH.unS) WH.unS(); }catch(e){} try{ if(WH.unA) WH.unA(); }catch(e){} WH.timers.forEach(clearTimeout); WH.timers=[]; WH.unS=WH.unA=null; WH.rid=null; WH.state=null; WH.apps=[]; WH.init=0; }
-function wheelWatch(){ if(!room||WH.rid===room.id) return; wheelStop(); WH.rid=room.id; const rid=room.id;
+function wheelWatch(){ return; if(!room||WH.rid===room.id) return; wheelStop(); WH.rid=room.id; const rid=room.id;
   WH.unS=db.doc("rooms/"+rid+"/wheel/state").onSnapshot(sn=>{ if(WH.rid!==rid) return; WH.state=sn.exists?sn.data():null; wheelOnState(); });
   WH.unA=db.collection("rooms/"+rid+"/wheel").onSnapshot(sn=>{ if(WH.rid!==rid) return; WH.apps=sn.docs.filter(d=>d.id!=="state").map(d=>({id:d.id,...d.data()})).sort((a,b)=>(a.t||0)-(b.t||0)); wheelRedraw(); });
 }
@@ -4438,7 +4554,14 @@ const unseenCount=()=>NOT.filter(n=>n.t>seenAt()).length;
 const reqCount=()=>NOT.filter(n=>n.type==="freq").length;
 function notBadge(){ dmTabBadges(); document.querySelectorAll(".nbd").forEach(x=>{ const k=x.dataset.k; const n=k==="notif"?unseenCount():k==="freq"?reqCount():dmTotal()+reqCount(); x.textContent=n>99?"99+":String(n); x.style.display=n?"flex":"none"; }); }
 function nbd(k){ const x=el("span","nbd"); x.dataset.k=k; setTimeout(notBadge,0); return x; }
-async function notify(to,type,text,extra,id){ try{ const d=Object.assign({type:type,from:uid,fromName:prof.name,emoji:prof.emoji||"",text:text,t:Date.now()},extra||{}); if(id) await db.doc("notifs/"+to+"/items/"+id).set(d); else await db.collection("notifs/"+to+"/items").add(d); }catch(e){} }
+/* إرسال الإشعار: ينظّف القيم الفارغة (Firestore يرفض undefined)، ويعيد المحاولة ثلاث مرات، ويُظهر تنبيهاً عند الفشل بدل الصمت */
+async function notify(to,type,text,extra,id){ const d={type:type,from:uid,fromName:(prof&&prof.name)||"",emoji:(prof&&prof.emoji)||"",text:String(text==null?"":text),t:Date.now()};
+  Object.keys(extra||{}).forEach(k=>{ const v=extra[k]; d[k]=(v===undefined?null:v); });
+  let lastErr=null;
+  for(let i=0;i<3;i++){ try{ if(id) await db.doc("notifs/"+to+"/items/"+id).set(d); else await db.collection("notifs/"+to+"/items").add(d); return true; }catch(e){ lastErr=e; await new Promise(r=>setTimeout(r,800*(i+1))); } }
+  console.warn("notify failed", to, type, lastErr&&lastErr.code, lastErr&&lastErr.message);
+  try{ toast("تعذر إرسال الإشعار إلى المستخدم، حاول مرة أخرى"); }catch(_){}
+  return false; }
 function autoNews(text){ if(!uid) return; try{ db.collection("news").add({text:text,img:"",t:Date.now(),by:uid,byName:(prof&&prof.name)||"",likes:[],nc:0,auto:true}).catch(()=>{}); }catch(e){} }
 function lvUpCheck(L){ if(!uid) return; const k="lvSeen_"+uid; let last=null; try{ last=localStorage.getItem(k); }catch(e){}
   if(last===null){ try{ localStorage.setItem(k,String(L)); }catch(e){} return; }
@@ -4569,7 +4692,7 @@ function openGifts(preUid){
     const send=el("button","gsend","إرسال ➤"); send.disabled=!pick||sending||solo;
     send.onclick=async()=>{
       if(!pick||sending) return; const g=pick, targets=rc.filter(r=>sel.has(r.uid)), total=g[2]*qty*targets.length, label=labelOf();
-      if(coins<total) return toast(OWNER?"رصيد محفظة الحساب لا يكفي — اسحب من المحفظة الرئيسية":"رصيدك لا يكفي");
+      if(coins<total) return toast(OWNER?"رصيد محفظة الحساب لا يكفي":"رصيدك لا يكفي");
       sending=true; send.disabled=true; let rec=null; const before=coins, per=g[2]*qty, CHP=chalHeld(), nc=targets.filter(x=>CHP.indexOf(x.uid)<0).length, sh=r2(per*GIFT_SPLIT.recip), n=targets.length, ncT=r2(per*nc), rshare=r2(ncT*GIFT_SPLIT.room), oshare=r2(ncT-sh*nc-rshare);
       const msg={type:"gift",tos:targets.map(x=>x.uid),per:per,uid,emoji:prof.emoji,name:prof.name,amt:total,gid:g[6],qty:qty,to:label,gn:g[1],text:prof.name+" أرسل "+g[0]+" "+g[1]+(qty>1?" ×"+qty:"")+(n>1?" إلى "+n+" مستلمين":"")+" إلى "+label,t:Date.now()};
       o.remove(); toast("تم إرسال الهدية ✓");
@@ -4723,7 +4846,7 @@ function renderRoom(a){
   const rt=room.bg!=null?THEMES[room.bg]:null; if(room.bgImg){ s.style.background="linear-gradient(180deg,#0000001a,#00000040),url(\""+room.bgImg+"\") center/cover no-repeat"; } else s.style.background=rt?"radial-gradient(circle at 50% 42%,"+rt[1]+"77,transparent 62%),linear-gradient(180deg,"+rt[0]+"dd,#07040f)":"radial-gradient(circle at 50% 42%,hsla("+h+",65%,32%,.55),transparent 62%),linear-gradient(180deg,#0a0618,#120b2a 55%,#07040f)";
   const t=el("div","rs-top"), host=el("div","host"), hav=el("div","av",room.emoji||"🎙️");
   hav.style.cssText="width:46px;height:46px;font-size:24px;border:2px solid #7dd3fc"; setAv(hav,room.emoji||"🎙️",room.photo);
-  const hi=el("div","hin"), oP=PROFS[room.owner]||{}, nb0=el("b","rnm",room.name||room.ownerName), l1=el("div","rnl"); const rlvb=el("span","lvb room","Lv 1"); rlvb.id="rlvb"; rlvb.onclick=e=>{ e.stopPropagation(); lvlSheet("r",room.id); }; l1.append(favHeart(room.id),nb0); rlvStart(room.id); rlvPaint(); hi.append(l1,el("div","roomid","ID #"+(room.num||""))); const rlvw=el("div","rlvw"); rlvw.append(frameWrap(hav,AF(oP),3),rlvb); host.append(rlvw,hi);
+  const hi=el("div","hin"), oP=PROFS[room.owner]||{}, nb0=el("b","rnm",room.name||room.ownerName), l1=el("div","rnl"); const rlvb=el("span","lvb room","Lv 1"); rlvb.id="rlvb"; rlvb.onclick=e=>{ e.stopPropagation(); lvlSheet("r",room.id); }; l1.append(favHeart(room.id),nb0); rlvStart(room.id); rlvPaint(); hi.append(l1,el("div","roomid","ID #"+(room.num||""))); const rlvw=el("div","rlvw"); rlvw.append(frameWrap(hav,AF(oP),3),rlvb); host.append(rlvw,hi,prWinBtn());
   const gear=el("button","rb"); gear.innerHTML=icH("gear"); gear.onclick=openSettings;
   const back=el("button","bkb"); back.append(el("small",null,"رجوع"),el("span","bka","→")); back.onclick=closeRoom;
   const crown=starTop(34); crown.classList.add("crown2"); crown.onclick=openBoard;
@@ -4805,12 +4928,10 @@ async function reportMsg(){ if(!replyTo||!room) return; if(!confirm("إبلاغ 
   try{ await db.collection("reports").add({roomId:room.id,roomName:room.name||"",reporterUid:uid,reporterName:prof.name,reporterPid:prof.pid,targetUid:r0.mu||"",targetName:r0.n||"",msg:r0.full||"",msgT:r0.mt||0,t:Date.now()}); toast("تم إرسال البلاغ للإدارة ✓"); }
   catch(e){ toast("تعذر إرسال البلاغ"); } }
 const SUP_FAQ=[
- {q:"كيف أشحن الرصيد؟", k:["شحن","اشحن","رصيد","ايداع","دفع"], a:"الشحن يتم عن طريق أحد الوكلاء المعتمدين. افتح المحفظة، واختر الوكلاء، وراسل الوكيل ليحوّل لك الرصيد."},
- {q:"كيف أحوّل نقاطاً لمستخدم آخر؟", k:["تحويل","حول","ارسل","نقاط","هدية"], a:"من المحفظة اختر التحويل وأدخل ID المستخدم والمبلغ. الحد اليومي للتحويل بين المستخدمين 10,000 نقطة. التحويل إلى الوكيل بلا حد."},
- {q:"كيف أصبح وكيلاً؟", k:["وكيل","وكالة","وكاله","اصبح"], a:"قدّم طلب وكالة من المحفظة. لا تتم الموافقة إلا من المالك بعد مراجعة معلوماتك."},
- {q:"كيف أعمل عجلة الحظ؟", k:["عجلة","عجله","حظ","دوران"], a:"تقدّم للعجلة برسوم 10,000 نقطة، ثم يوافق المالك على طلبك، ويتم الدوران داخل الغرفة."},
- {q:"كيف تُحسب رسوم الألعاب؟", k:["لعبة","العاب","ألعاب","رسوم","فوز","لعب"], a:"اللعب ضد الكمبيوتر مجاني. اللعب العشوائي أو ضد صديق يكلّف 500 نقطة لكل لاعب، وكل المبلغ يذهب لمالك التطبيق ولا توجد جوائز."},
- {q:"كيف أغيّر اسمي؟", k:["اسم","غير","تغيير","رمز"], a:"من الإعدادات اختر تغيير الاسم والرمز. التغيير مجاني مرة كل 20 يوماً، وقبل ذلك برسوم 20,000 نقطة."},
+ {q:"كيف أحصل على المكافآت؟", k:["مكافأة","مكافآت","نقاط","رصيد","شحن"], a:"تحصل على المكافآت من خلال المشاركة في الغرف والمسابقات."},
+ {q:"كيف أحوّل نقاطاً لمستخدم آخر؟", k:["تحويل","حول","ارسل","نقاط","هدية"], a:"من المحفظة اختر التحويل وأدخل ID المستخدم والمبلغ. الحد اليومي للتحويل بين المستخدمين 10,000 نقطة."},
+ {q:"كيف تُحسب تكلفة اللعب؟", k:["لعبة","العاب","ألعاب","تكلفة","فوز","لعب"], a:"اللعب ضد الكمبيوتر مجاني. اللعب ضد صديق أو اللعب العشوائي يُخصم فيه 500 نقطة من كل لاعب. النقاط مجانية ولا تُشترى، ولا توجد جوائز بقيمة مالية."},
+ {q:"كيف أغيّر اسمي؟", k:["اسم","غير","تغيير","رمز"], a:"من الإعدادات اختر تغيير الاسم والرمز. التغيير مجاني مرة كل 20 يوماً، وقبل ذلك بتكلفة 20,000 نقطة."},
  {q:"نسيت كلمة المرور", k:["كلمه","كلمة","مرور","نسيت","نسيان","سر","دخول"], a:"في شاشة الدخول اضغط على رابط نسيت كلمة المرور واتبع الخطوات."},
  {q:"كيف أحذف حسابي؟", k:["حذف","احذف","الحساب","حساب"], a:"من الإعدادات اختر حذف الحساب. الحذف نهائي ولا يمكن التراجع عنه."},
  {q:"الصوت أو الموسيقى", k:["صوت","موسيقى","اغنيه","اغنية","مزعج"], a:"من الإعدادات اختر الصوت لتشغيله أو إيقافه."},
@@ -4989,9 +5110,9 @@ function enterRoom(r){
 }
 const PID_PRICE=1000000, PID_MIN=60, PID_MAX=75;
 function sheetPremiumId(){ if(!room) return;
-  if(room.owner!==uid) return toast("شراء ID مميز لمالك الغرفة فقط");
+  if(room.owner!==uid) return toast("الحصول على ID مميز لمالك الغرفة فقط");
   sheet("🆔 ID مميز",async(c,close)=>{
-    c.append(el("div","mut","الأرقام المميزة من "+PID_MIN+" إلى "+PID_MAX+" — السعر "+PID_PRICE.toLocaleString("en")+" 🪙. عند الشراء يتغير ID الغرفة تلقائياً. الرقم المباع عليه ❌ ولا يمكن شراؤه مرة أخرى."));
+    c.append(el("div","mut","الأرقام المميزة من "+PID_MIN+" إلى "+PID_MAX+" — التكلفة "+PID_PRICE.toLocaleString("en")+" 🪙. عند الحصول عليه يتغير ID الغرفة تلقائياً. الرقم المحجوز عليه ❌ ولا يتكرر."));
     const g=el("div"); g.style.cssText="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px"; c.append(g);
     let taken={};
     try{ const snap=await db.collection("pids").get(); snap.docs.forEach(d=>{ taken[d.id]=d.data(); }); }catch(e){ console.error("pids",e); g.append(el("p","mut","تعذر تحميل الأرقام: "+(e.code||e.message||e))); return; }
@@ -5004,13 +5125,13 @@ function sheetPremiumId(){ if(!room) return;
     }
   }); }
 async function buyPremiumId(n,close){
-  if(!room||room.owner!==uid) return toast("شراء ID مميز لمالك الغرفة فقط");
+  if(!room||room.owner!==uid) return toast("الحصول على ID مميز لمالك الغرفة فقط");
   try{ const ex=await db.doc("pids/"+n).get(); if(ex.exists) return toast("هذا الرقم مباع"); }catch(e){ return toast("تعذر التحقق من الرقم"); }
-  if(!confirm("شراء الرقم "+n+" بـ "+PID_PRICE.toLocaleString("en")+" 🪙؟ سيتغير ID الغرفة فوراً.")) return;
+  if(!confirm("الحصول على الرقم "+n+" بـ "+PID_PRICE.toLocaleString("en")+" 🪙؟ سيتغير ID الغرفة فوراً.")) return;
   if(!(await spend(PID_PRICE,"shop"))) return;
   try{ await db.doc("pids/"+n).set({n:n,rid:room.id,uid:uid,name:prof.name||"",t:Date.now()}); }
   catch(e){ await setCoins(coins+PID_PRICE); toast("الرقم مباع للتو — تم استرجاع المبلغ"); return; }
-  try{ await roomUpdate({num:n},"شراء ID مميز للغرفة: "+n); room.num=n; toast("🎉 أصبح ID الغرفة "+n); if(close) close(); }
+  try{ await roomUpdate({num:n},"الحصول على ID مميز للغرفة: "+n); room.num=n; toast("🎉 أصبح ID الغرفة "+n); if(close) close(); }
   catch(e){ toast("تم حجز الرقم لكن تعذر تغيير ID الغرفة — راسل الإدارة"); }
 }
 function txtSheet(title,field,ph,log,max){ sheet(title,(c,close)=>{ const t=el("textarea"); t.rows=3; t.maxLength=max||120; t.value=room[field]||""; t.placeholder=ph;
@@ -5028,17 +5149,17 @@ function sheetRoomBg(){ sheet("خلفية الغرفة",(c,close)=>{
   const g=el("div","bggrid");
   BG_LIST.forEach(id=>{ const cell=el("div","bgcell"), im=el("div","bgthumb"); im.style.backgroundImage='url("bg/'+id+'.jpg")';
     const have=(prof.bgs||[]).includes(id), active=room.bgImg==="bg/"+id+".jpg";
-    const b=el("button","btn"+(have?" alt":""), active?"✓ مطبّقة":(have?"تطبيق":"شراء — "+fmtc(BG_PRICE)));
+    const b=el("button","btn"+(have?" alt":""), active?"✓ مطبّقة":(have?"تطبيق":"الحصول على — "+fmtc(BG_PRICE)));
     b.disabled=active;
-    b.onclick=async()=>{ if(!have){ if(!confirm("شراء هذه الخلفية بـ "+fmtc(BG_PRICE)+" نقطة؟")) return; if(!(await spend(BG_PRICE,"shop"))) return;
-        try{ await saveProf({bgs:[...(prof.bgs||[]),id]}); }catch(e){ await setCoins(coins+BG_PRICE); return toast("تعذر الشراء، أُعيدت النقاط"); } }
+    b.onclick=async()=>{ if(!have){ if(!confirm("الحصول على هذه الخلفية بـ "+fmtc(BG_PRICE)+" نقطة؟")) return; if(!(await spend(BG_PRICE,"shop"))) return;
+        try{ await saveProf({bgs:[...(prof.bgs||[]),id]}); }catch(e){ await setCoins(coins+BG_PRICE); return toast("تعذر الحصول، أُعيدت النقاط"); } }
       try{ await roomUpdate({bgImg:"bg/"+id+".jpg",bg:null},"تغيير خلفية الغرفة"); toast("تم تطبيق الخلفية ✓"); close(); }catch(e){ toast("تعذر التطبيق"); } };
     cell.append(im,b); g.append(cell); }); c.append(g);
   const up=el("div","bgup"), fi=el("input"); fi.type="file"; fi.accept="image/*"; fi.style.display="none";
   const ub=el("button","btn full","📁 رفع صورة من ملفات الهاتف — "+ROOM_BG_PRICE.toLocaleString("en")+" نقطة"); ub.style.marginTop="12px"; ub.onclick=()=>fi.click();
   const pv=el("div","bgpv"); pv.style.display="none";
   fi.onchange=async()=>{ const x=fi.files[0]; if(!x) return; let url; try{ url=await photoFrom(x,480,854); }catch(e){ return toast("تعذر قراءة الصورة"); }
-    pv.style.display="block"; pv.innerHTML=""; const im=el("div","bgpi"); im.style.backgroundImage='url("'+url+'")'; const pay=el("button","btn full","✅ دفع "+ROOM_BG_PRICE.toLocaleString("en")+" نقطة وتطبيق الخلفية"); pay.style.marginTop="8px";
+    pv.style.display="block"; pv.innerHTML=""; const im=el("div","bgpi"); im.style.backgroundImage='url("'+url+'")'; const pay=el("button","btn full","✅ تطبيق الخلفية بـ "+ROOM_BG_PRICE.toLocaleString("en")+" نقطة"); pay.style.marginTop="8px";
     pay.onclick=async()=>{ pay.disabled=true; if(!(await spend(ROOM_BG_PRICE,"roombg"))){ pay.disabled=false; return; }
       try{ await roomUpdate({bgImg:url,bg:null},"تغيير خلفية الغرفة (صورة)"); toast("تم تغيير خلفية الغرفة ✓"); close(); }
       catch(e){ try{ await setCoins(coins+ROOM_BG_PRICE); logTx("roombg",ROOM_BG_PRICE); await credit("__app__",-ROOM_BG_PRICE,"roombg"); }catch(_){} pay.disabled=false; toast("تعذر الحفظ — أُعيدت النقاط"); } };
@@ -5232,11 +5353,11 @@ function sheetLayout(){ sheet("🎤 المايكات",(c,close)=>{ const pk=pack
     la.onclick=()=>{ close(); roomUpdate({lockedSeats:Array.from({length:micN(room)},(_,i)=>i+1)},"قفل جميع المايكات").catch(()=>toast("تعذر القفل")); };
     ua.onclick=()=>{ close(); roomUpdate({lockedSeats:[]},"فتح جميع المايكات").catch(()=>toast("تعذر الفتح")); };
     c.append(el("div","mut","إدارة قفل المايكات للمشرفين"),la,ua); return; }
-  c.append(el("div","mut","كل غرفة فيها 5 مايكات مجانية. لزيادة العدد اشترِ حزمة +5 مايكات لمدة شهر بسعر "+MIC_PACK.toLocaleString("en")+" 🪙 (حتى حزمتين)."));
+  c.append(el("div","mut","كل غرفة فيها 5 مايكات مجانية. لزيادة العدد احصل على حزمة +5 مايكات لمدة شهر بتكلفة "+MIC_PACK.toLocaleString("en")+" 🪙 (حتى حزمتين)."));
   const st=el("div","card"); st.append(el("b",null,"عدد المايكات الحالي: "+micN(room))); pk.forEach((e,i)=>st.append(el("div","mut","حزمة +5 رقم "+(i+1)+" • ⏳ باقي "+leftDays(e)+" يوم"))); c.append(st);
   c.append(el("div","mut","رصيدك: 🪙 "+fmtc(coins)));
-  const b=el("button","btn full","🎤 شراء +5 مايكات — "+MIC_PACK.toLocaleString("en")+" 🪙"); b.style.marginTop="8px"; if(pk.length>=2){ b.disabled=true; b.textContent="وصلت الحد الأقصى (15 مايك)"; }
-  b.onclick=async()=>{ if(packsOf(room).length>=2) return; if(!(await spend(MIC_PACK,"shop"))) return; try{ await roomUpdate({micPacks:[...packsOf(room),Date.now()+MONTH]},"شراء +5 مايكات لمدة شهر"); toast("تمت زيادة المايكات ✓"); close(); }catch(e){ toast("تعذر إكمال الشراء"); } };
+  const b=el("button","btn full","🎤 الحصول على +5 مايكات — "+MIC_PACK.toLocaleString("en")+" 🪙"); b.style.marginTop="8px"; if(pk.length>=2){ b.disabled=true; b.textContent="وصلت الحد الأقصى (15 مايك)"; }
+  b.onclick=async()=>{ if(packsOf(room).length>=2) return; if(!(await spend(MIC_PACK,"shop"))) return; try{ await roomUpdate({micPacks:[...packsOf(room),Date.now()+MONTH]},"الحصول على +5 مايكات لمدة شهر"); toast("تمت زيادة المايكات ✓"); close(); }catch(e){ toast("تعذر إكمال الحصول"); } };
   c.append(b); if(isMod()) micRowsMgmt(c,close); }); }
 function micRowsMgmt(c,close){
   const maxRows=1+packsOf(room).length, cur=micN(room)/5, hid=room.hiddenRows||0, N0=micN(room);
@@ -6778,7 +6899,7 @@ function carromBot(st){
 }
 
 const ENTRY=100, PVP_FEE=500;
-async function payEntry(st){ const amt=(st&&st.mode==="bot")?0:PVP_FEE; if(!amt) return true; if(!(await spend(amt,"games"))) return false; toast("تم خصم "+fmtc(amt)+" 🪙 رسوم الدخول"); return true; }
+async function payEntry(st){ const amt=(st&&st.mode==="bot")?0:PVP_FEE; if(!amt) return true; if(!(await spend(amt,"games"))) return false; toast("تم خصم "+fmtc(amt)+" 🪙 تكلفة الدخول"); return true; }
 const MEDC={gold:["#fff3b0","#f5c542","#b8860b","#7a4d00"],silver:["#ffffff","#d5d9de","#8e959c","#4b5159"],bronze:["#ffe3c7","#dc9650","#9a5a1c","#5e330b"]};
 function medalSvg(k,sz,txt){ const c=MEDC[k], id="mg"+k, s=el("span","medal"); s.style.width=Math.round(sz*.8)+"px"; s.style.height=sz+"px";
   s.innerHTML='<svg viewBox="0 0 64 80" width="'+Math.round(sz*.8)+'" height="'+sz+'"><defs><radialGradient id="'+id+'" cx=".35" cy=".3" r=".9"><stop offset="0" stop-color="'+c[0]+'"/><stop offset=".5" stop-color="'+c[1]+'"/><stop offset="1" stop-color="'+c[2]+'"/></radialGradient></defs><path d="M16 0h12l8 24H24z" fill="#e11d48"/><path d="M48 0H36l-8 24h12z" fill="#2563eb"/><circle cx="32" cy="50" r="26" fill="'+c[3]+'"/><circle cx="32" cy="50" r="23" fill="url(#'+id+')"/><circle cx="32" cy="50" r="17.5" fill="none" stroke="'+c[3]+'" stroke-opacity=".45" stroke-width="2"/>'
@@ -6839,7 +6960,7 @@ function checkWin(){ const st=cur; if(!st||st.status!=="done"||!st.doneAt||Date.
 const cr={cv:null,ctx:null,st:null,sim:null,simSeq:0,seqDone:0,raf:0,drag:null,sx:.5,flip:false,last:0,acc:0};
 function crReset(){ cr.rev=null; cr.osx=null; clearTimeout(cr.pulse); cancelAnimationFrame(cr.raf); cr.cv=null; cr.ctx=null; cr.st=null; cr.sim=null; cr.simSeq=0; cr.seqDone=0; cr.drag=null; cr.sx=.5; cr.back=null; }
 const freshCarrom=()=>({kind:"carrom",status:"waiting",host:uid,players:{A:meP()},pieces:carromInit(),turn:"A",seq:0,anim:null,score:{A:0,B:0},winner:"",created:Date.now(),hostName:prof.name});
-async function crJoinTeam(){ if(!gtid) return; if(!(await payEntry({mode:"team"}))) return; try{ const ref=db.doc("tables/"+gtid), d=await ref.get(), s2=d.exists?clone(d.data()):null; if(!s2||!joinInto(s2,meP())){ await refundEntry(); return toast("امتلأت الطاولة — أُعيدت الرسوم"); } await ref.set(clone(s2)); }catch(e){ await refundEntry(); toast("تعذّر الانضمام — أُعيدت الرسوم"); } }
+async function crJoinTeam(){ if(!gtid) return; if(!(await payEntry({mode:"team"}))) return; try{ const ref=db.doc("tables/"+gtid), d=await ref.get(), s2=d.exists?clone(d.data()):null; if(!s2||!joinInto(s2,meP())){ await refundEntry(); return toast("امتلأت الطاولة — أُعيدت التكلفة"); } await ref.set(clone(s2)); }catch(e){ await refundEntry(); toast("تعذّر الانضمام — أُعيدت التكلفة"); } }
 function crCanShoot(){ const st=cr.st; return !!st&&st.status==="playing"&&!cr.sim&&!st.anim&&!!st.players[st.turn]&&st.players[st.turn].uid===uid; }
 function crAim(){ if(!cr.drag||!cr.st) return null; const st=cr.st, f=cr.flip, sy=crSide(st.turn)==="A"?.85:.15, Sx=f?1-cr.sx:cr.sx, Sy=f?1-sy:sy;
   const dx=Sx-cr.drag.x, dy=Sy-cr.drag.y, len=Math.hypot(dx,dy), bx=f?-dx:dx, by=f?-dy:dy; const r={ang:Math.atan2(by,bx),pow:Math.min(len/.28,1)};
@@ -7127,7 +7248,7 @@ function feeChip(){ const f=el("div","gfee"); f.append(el("span",null,"الدخ�
 function priceList(){ const f=el("div","gprices"); [["🤖 ضد الكمبيوتر","مجاني"],["🎲 عشوائي",fmtc(PVP_FEE)+" 🪙"],["👥 ضد صديق",fmtc(PVP_FEE)+" 🪙"]].forEach(([a,b])=>{ const r=el("div","gpr"); r.append(el("span",null,a),el("b",null,b)); f.append(r); }); return f; }
 /* settle a finished table once: no prizes; the whole entry fee belongs to the app owner */
 async function gameSettle(st){ try{ if(!st||st.status!=="done"||st.mode==="bot"||!gtid||!tHas(st,uid)) return; const ref=db.doc("tables/"+gtid); const sn=await ref.get(); const d=sn.exists?sn.data():null; if(!d||d.paid||d.status!=="done"||d.mode==="bot") return; await ref.update({paid:true});
-  // لا جوائز في الألعاب: كل رسوم الدخول تذهب لحساب مالك التطبيق عند دفع كل لاعب (spend مع kind = games)
+  // لا جوائز في الألعاب: كل تكلفة الدخول تذهب لحساب مالك التطبيق عند دفع كل لاعب (spend مع kind = games)
 } catch(e){} }
 function renderGames(a){
   tablesSub();
@@ -7172,7 +7293,7 @@ function cleanMine(){ try{ TBL.filter(t=>t.host===uid&&(t.mode==="bot"||t.status
 async function makeTable(kind,mode,fn){
   if(!(await payEntry({mode:mode}))) return;
   try{ const d=freshOf(kind); d.mode=mode; if(fn) fn(d); const r=await db.collection("tables").add(clone(d)); closeModes(); openTable(r.id,kind); return r.id; }
-  catch(e){ if(mode!=="bot") await refundEntry(); toast("تعذّر بدء اللعبة — أُعيدت الرسوم"); } }
+  catch(e){ if(mode!=="bot") await refundEntry(); toast("تعذّر بدء اللعبة — أُعيدت التكلفة"); } }
 async function startVsBot(kind){ tablesSub(); cleanMine(); await makeTable(kind,"bot",d=>seatSecond(d,BOT_PL)); }
 async function startTeam(kind){ await makeTable(kind,"team"); }
 function friendsChoice(kind){ closeModes(); sheet("👥 مع الأصدقاء",(c,close)=>{
@@ -7296,7 +7417,7 @@ async function acceptInvite(n){
     if(tHas(t0,uid)){ drop(); return openTable(n.tid,t0.kind); }
     if(!(await payEntry())) return;
     const d1=await db.doc("tables/"+n.tid).get(), t1=d1.exists?d1.data():null, s2=t1?clone(t1):null;
-    if(!s2||!joinInto(s2,meP())){ await refundEntry(); drop(); return toast("امتلأت الطاولة أو انتهت الدعوة — أُعيدت الرسوم"); }
+    if(!s2||!joinInto(s2,meP())){ await refundEntry(); drop(); return toast("امتلأت الطاولة أو انتهت الدعوة — أُعيدت التكلفة"); }
     await db.doc("tables/"+n.tid).set(clone(s2)); drop(); openTable(n.tid,s2.kind); }
   catch(e){ toast("تعذّر الانضمام"); } }
 
