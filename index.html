@@ -186,7 +186,7 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 .tabs button{flex:1;border:0;background:none;color:#a7f3d0;padding:11px;border-radius:16px;font-weight:700;cursor:pointer}
 .tabs button.on{background:linear-gradient(90deg,#10b981,#facc15);color:#04231f}
 .bn{display:flex;gap:10px;align-items:center;border:1px solid #34d39955;border-radius:18px;padding:12px;background:#ffffff0d;font-size:22px}
-.bn .mut{color:#86d9bd}
+.bn .mut{color:#86d9bd!important}
 .pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;margin:44px 0 16px}
 .pi{flex:1;text-align:center;position:relative;min-width:0}
 .pav{width:76px;height:76px;border-radius:50%;margin:0 auto;display:flex;align-items:center;justify-content:center;font-size:38px;background:#0b2a24;border:4px solid;position:relative;z-index:1}
@@ -465,7 +465,8 @@ textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--line)
 .aggo{color:#93c5fd;font-size:13px;font-weight:800;white-space:nowrap}
 /* clearer, bolder small text across the app */
 small{font-size:max(13px,1.08em)!important;font-weight:700!important;opacity:1!important;letter-spacing:0}
-.mut{opacity:1!important;font-weight:600;color:#cbd5e1!important}
+.mut{opacity:1!important;font-weight:600;color:#334155!important}
+.agi .mut,.lgr .mut{color:#e2e8f0!important}
 .mut small,small.mut{font-size:max(13px,1.05em)!important}
 .lpl small{font-size:13px!important}
 .wfield small,.cinf small{font-size:13px!important}
@@ -1573,6 +1574,9 @@ input,textarea{background:#fff;color:var(--tx);border-color:#d1d5db}
 /* top header bars: light blue on every page */
 div.top,.hdr,.gh{background:#bfe3ff!important;color:#0c2d57!important;border-radius:16px;padding:8px 10px}
 div.top{clip-path:none!important;transform:none!important}
+/* الشريط العلوي والسفلي: تدرج الألوان الجديد، والشريط العلوي يمتد إلى حافتي الشاشة */
+.hdr,div.top,.gh{background:linear-gradient(90deg,#f0abfc 0%,#a78bfa 30%,#60a5fa 65%,#67e8f9 100%)!important;color:#1e1b4b!important;border-radius:0!important;margin-left:-14px!important;margin-right:-14px!important}
+.nav{background:linear-gradient(90deg,#c026d3 0%,#7e22ce 30%,#f472b6 55%,#60a5fa 82%,#67e8f9 100%)!important;border-top:0!important}
 div.top .coins{background:#ffffff!important;color:#92400e!important}
 
 
@@ -4743,7 +4747,7 @@ function userMenu(u,nm){ if(!u||!room) return; const P=PROFS[u]||{}, name=P.name
         db.doc("data/users/"+u+"/wallet").get().then(w=>{ bl.textContent="🪙 رصيده: "+fmtc(w.exists?(w.data().coins||0):0); }).catch(()=>{ bl.textContent="🪙 تعذر قراءة الرصيد"; });
         const mkO=(t,fn)=>{ const x=el("button","umb",t); x.onclick=fn; ob.append(x); };
         mkO("🎁 إرسال مكافأة",async()=>{ const n=Math.floor(Number(prompt("عدد النقاط للمكافأة إلى "+name+"؟"))); if(!(n>0)) return toast("أدخل عدداً صحيحاً"); try{ await grantTo(u,n); toast("🎁 أُرسلت "+fmtc(n)+" إلى "+name); }catch(e){ toast("تعذر إرسال المكافأة"); } });
-        mkO("➖ خصم نقاط",async()=>{ const n=Math.floor(Number(prompt("عدد النقاط للخصم من "+name+"؟"))); if(!(n>0)) return toast("أدخل عدداً صحيحاً"); if(!confirm("خصم "+fmtc(n)+" من "+name+"؟")) return; try{ await debitFrom(u,n); toast("تم الخصم — يُطبَّق عند فتح "+name+" للتطبيق"); }catch(e){ toast("تعذر الخصم"); } });
+        mkO("➖ خصم مكافأة",async()=>{ const n=Math.floor(Number(prompt("عدد النقاط للخصم من "+name+"؟"))); if(!(n>0)) return toast("أدخل عدداً صحيحاً"); if(!confirm("خصم "+fmtc(n)+" من "+name+"؟")) return; try{ await debitFrom(u,n); toast("تم الخصم — يُطبَّق عند فتح "+name+" للتطبيق"); }catch(e){ toast("تعذر الخصم"); } });
         umColor(ob); c.append(ob); }
       const row=el("div","umrow"), mk=(t,fn)=>{ const x=el("button","umb",t); x.onclick=fn; row.append(x); };
       mk("هدية",()=>{ close(); openGifts(u); });
