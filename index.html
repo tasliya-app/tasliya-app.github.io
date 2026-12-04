@@ -2364,7 +2364,6 @@ async function claimCredits(){
     if(sum>=.01 && !all.every(d=>d.data().kind==="roomshare")) if(OWNER) toastV("🪙 وصلك "+fmtc(sum)+" نقطة"); if(!room&&!dm) render();
   } finally{ claimingC=false; if([].concat(...Object.values(CRD)).some(d=>!seenCred.has(d.id))) claimCredits(); }
 }
-async 
 function signup(){ window.__tr&&window.__tr("signup: drawing name screen");
   try{ signup2(); }catch(e){ window.__showErr&&window.__showErr("signup: "+(e&&e.message||e)); }
 }
@@ -3152,7 +3151,6 @@ function sheet(title,build){
   const o=el("div","ov"); o.onclick=e=>{if(e.target===o)o.remove()};
   const c=el("div","card sheet"); c.append(el("b",null,title)); build(c,()=>o.remove()); o.append(c); document.body.append(o);
 }
-async 
 const NAME_FREE=20*86400000, NAME_PRICE=20000, BG_PRICE=20000, BG_LIST=[1,2,3,4,5,6,7].map(i=>"bg"+i);
 function sheetName(){ sheet("تغيير الاسم والرمز",(c,close)=>{
   let em=prof.emoji; const inp=el("input"); inp.value=prof.name; inp.maxLength=20;
@@ -3970,7 +3968,6 @@ async function renderActs(a){
   card.append(actRow("📝","انشر منشور",ptPct,"#0ea5e9",ptDone?"":(ptPosted?"ادخل غرفة وابقَ 10 دقائق":"لم تكتمل"),ptDone,ptDone?"حصلت على 2 نقطة اليوم":"انشر منشوراً، ثم ادخل غرفة وابقَ فيها 10 دقائق: 2 نقطة (مرة في اليوم)"));
   a.append(card);
 }
-async 
 /* ---- اضغط واربح: جائزة مجانية صغيرة (1-4 نقاط) مرة كل 24 ساعة لكل مستخدم، والتحقق على الخادم ---- */
 const PW_MS=86400000;
 /* ألعاب الغرفة: زر واحد يجمع جولة الأبطال ولعبة المحيبس */
@@ -4008,7 +4005,6 @@ async function pwClick(b){ if(!uid||PWS.busy) return; PWS.busy=true;
     await db.doc("pressWin/"+uid).set(nd); await db.doc("credits/pw_"+uid+"_"+stp).set({to:uid,from:uid,amt:amt,kind:"pressWin",stamp:stp,t:now});
     PWS.doc=nd; PWS.acc=0; toast("ربحت "+amt+" 🪙 ✓"); try{ await notify(uid,"info","🎯 ربحت "+amt+" نقاط من اضغط واربح في الغرفة"); }catch(_){}
   }catch(e){ toast("تعذر التنفيذ"); } finally{ PWS.busy=false; pwPaint(b); } }
-async 
 /* ---- wheel of fortune (replaces the room roulette) ---- */
 const WHEEL_FEE=10000, WHEEL_BIG=50000;
 const WH_COLS=["#f43f5e","#f59e0b","#22c55e","#06b6d4","#6366f1","#ec4899","#84cc16","#f97316"];
@@ -4283,7 +4279,6 @@ function seatPop(i,anchor){
 let LISTEN_MUTE=false;
 function listenIco(){ return "<span style='font-size:24px;line-height:1'>"+(LISTEN_MUTE?"🔇":"🔊")+"</span>"; }
 function toggleListenMute(){ LISTEN_MUTE=!LISTEN_MUTE; Object.values(RT.audio||{}).forEach(a=>{ try{ a.muted=LISTEN_MUTE; }catch(_){} }); const b=document.getElementById("micb"); if(b) b.innerHTML=listenIco(); toast(LISTEN_MUTE?"🔇 تم كتم صوت المتحدثين عندك":"🔊 تم فك كتم صوت المتحدثين"); }
-async 
 const TIERS=["العادية","الذهبية","القيمة"], TSUB=["هدايا بسيطة .. تعبر عن وجودك","هدايا مميزة .. لإظهار تقديرك","هدايا استثنائية .. لأناس مميزين"], TCOL=[3,3,3];
 let GA={};
 let MUS={id:null,t0:0,on:false}, musMuted=false, musVol=.6, MG2=null, musTimer=null, musNext=0, musAudio=null, MTRK=[], unsubMus=null;
@@ -5103,6 +5098,27 @@ function hbSound(good,fx){ try{ if(!soundOn) return; if(fx){ const a=new Audio(f
   else { const o=c.createOscillator(), g=c.createGain(); o.frequency.setValueAtTime(420,t0); o.frequency.exponentialRampToValueAtTime(180,t0+.9); g.gain.setValueAtTime(.25,t0); g.gain.exponentialRampToValueAtTime(.001,t0+1); o.connect(g); g.connect(c.destination); o.start(t0); o.stop(t0+1); }
  }catch(e){} }
 
+async function saveProf(patch){ await db.doc("profiles/"+uid).update(patch); Object.assign(prof,patch); }
+async function hbStart(){
+  if(!isMod()) return toast("صاحب الغرفة فقط يبدأ اللعبة");
+  if(micN(room)<10) return toast("تحتاج الغرفة 10 مايكات على الأقل");
+  const cur=room.hb||{};
+  if(cur.st==="on") return toast("اللعبة جارية");
+  if(cur.st!=="wait"||!cur.rA) return toast("بانتظار اللاعب ليدفع أولاً");
+  const ring=1+Math.floor(Math.random()*10);
+  await roomUpdate({hb:{...cur,st:"on",rnd:1,ring,rev:[],sc:{A:0,B:0},win:null,lastH:null,lastOk:null,lastT:null,t:Date.now()}},"بدأت لعبة المحيبس");
+}
+async function hbDecide(h,choice){
+  const cur=room.hb; if(!cur||cur.st!=="on"||cur.rA!==uid) return;
+  const isRing=h===cur.ring;
+  const correct= choice==="take" ? isRing : !isRing;
+  const ev=(cur.ev||0)+1; window.__hbSelf=ev;
+  try{
+    if(choice==="take"&&correct){ hbSound(true,HB_CLAP_SND); await roomUpdate({hb:{...cur,st:"end",win:"A",lastH:h,lastOk:true,lastT:Date.now(),msg:"أنت بطل",msgT:Date.now(),ev,evK:"clap"}},"المحيبس: وجده اللاعب"); }
+    else if(choice==="empty"&&correct){ hbSound(true,HB_OPEN_SND); await roomUpdate({hb:{...cur,rev:[...(cur.rev||[]),h],lastH:h,lastOk:true,lastT:Date.now(),ev,evK:"open"}}); }
+    else { hbSound(false); await roomUpdate({hb:{...cur,st:"end",win:"L",lastH:h,lastOk:false,lastT:Date.now(),ev,evK:"wrong"}},"المحيبس: اختيار خاطئ"); }
+  }catch(e){ toast("تعذر تنفيذ الاختيار"); }
+}
 function hbHelp(h){
   const hb=room.hb; if(!hb||hb.st!=="on") return;
   window.__hbHelp=true; toast(h===hb.ring?"💍 المحبس في هذه اليد":"هذه اليد فارغة"); setTimeout(()=>{ window.__hbHelp=false; },4000);
@@ -5275,7 +5291,6 @@ function sheetMicMgr(){ sheet("إدارة المايك",(c,close)=>{ const ks=Ob
     const m=el("button",null,u.muted?"فك الكتم":"كتم"); m.onclick=async()=>{ await seatRef(k).update({muted:!u.muted}); logAct((u.muted?"فك كتم ":"كتم ")+u.name); close(); };
     const d=el("button",null,"إنزال"); d.onclick=async()=>{ await seatRef(k).delete(); logAct("إنزال "+u.name+" من المايك"); close(); }; r.append(m,d); c.append(r); }); }); }
 async function toggleMicsView(){ window.__micHide=!window.__micHide; const g=document.getElementById("seatsg"); if(g) g.classList.toggle("hid",!!window.__micHide); toast(window.__micHide?"تم إخفاء المايكات":"تم إظهار المايكات"); }
-async 
 function sheetRoomBans(){ if(!room) return;
   if(!isMod()) return toast("للمالك والمشرفين فقط");
   const o=el("div","ov"), c=el("div","card sheet"); o.append(c); document.body.append(o);
