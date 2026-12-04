@@ -9,8 +9,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#bfe3ff">
 <meta name="color-scheme" content="light">
-<link rel="icon" href="icon-v2-192.png">
-<link rel="apple-touch-icon" href="icon-v2-192.png">
+<link rel="icon" href="icon-v3-192.png">
+<link rel="apple-touch-icon" href="icon-v3-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="تسلية">
@@ -7069,14 +7069,14 @@ function chMySide(st){ if(!st) return ""; if(st.W&&st.W.uid===uid) return "w"; i
 const CH_WHY={mate:"كش مات!",resign:"استسلام",stale:"تعادل: لا توجد حركة قانونية",material:"تعادل: لا يكفي الباقي للكش"};
 let chSel=-1, chK="", chRsgT=0;
 function chPieceG(t,w,gw,gb){ const body={
-    P:'<circle cx="50" cy="30" r="11"/><path d="M37 46Q50 38 63 46L70 78H30Z"/>',
+    P:'<circle cx="50" cy="27" r="12"/><rect x="38" y="39" width="24" height="6" rx="3"/><path d="M42 45C36 54 34 60 36 68H64C66 60 64 54 58 45Z"/><path d="M27 68H73V74Q73 76 71 77H29Q27 76 27 74Z"/><path d="M23 77H77V85Q77 88 74 88H26Q23 88 23 85Z"/><ellipse cx="45" cy="21" rx="3" ry="4.5" fill="#fff" fill-opacity=".45" stroke="none"/><path d="M41 50C39.5 55 38.5 61 39 66" fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/>',
     R:'<path d="M30 22h9v9h8v-9h14v9h8v-9h9v16H30Z"/><path d="M36 38H64L68 78H32Z"/>',
     N:'<path d="M34 80H68L64 58C72 48 66 30 56 22L60 14L46 18C34 26 30 40 36 48L28 60Z"/>',
     B:'<path d="M50 14C60 24 62 34 50 44C38 34 40 24 50 14Z"/><path d="M36 80Q50 44 64 80Z"/>',
     Q:'<circle cx="30" cy="30" r="5"/><circle cx="50" cy="22" r="6"/><circle cx="70" cy="30" r="5"/><path d="M30 36L38 66L50 34L62 66L70 36L74 78H26Z"/>',
     K:'<path d="M46 12h8v8h6v6h-6v8C66 42 70 58 66 78H34C30 58 34 42 46 34V28h-6v-6h6Z"/>'
   }[t]||"";
-  return '<g fill="url(#'+(w?gw:gb)+')" stroke="'+(w?"#334155":"#020617")+'" stroke-width="2.5" stroke-linejoin="round">'+body+'<rect x="24" y="80" width="52" height="8" rx="3"/></g>'; }
+  return '<g fill="url(#'+(w?gw:gb)+')" stroke="'+(w?"#334155":"#020617")+'" stroke-width="2.5" stroke-linejoin="round">'+body+(t==="P"?"":'<rect x="24" y="80" width="52" height="8" rx="3"/>')+'</g>'; }
 function chPieceSvg(p){ if(!p) return ""; return '<svg viewBox="0 0 100 100" width="100%" height="100%"><g filter="url(#chsh)">'+chPieceG(p[1],p[0]==="w","chw","chb")+'</g></svg>'; }
 function chessIconSvg(){ return '<svg viewBox="0 0 100 100" width="100%" height="100%"><defs><linearGradient id="chIt" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f5deb3"/><stop offset="1" stop-color="#9a5b2e"/></linearGradient><linearGradient id="chIw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><filter id="chIs"><feDropShadow dx="0" dy="4" stdDeviation="3" flood-color="#000" flood-opacity=".5"/></filter></defs><rect x="4" y="4" width="92" height="92" rx="22" fill="url(#chIt)"/><g transform="translate(14 10) scale(.72)" filter="url(#chIs)">'+chPieceG("K",true,"chIw","chIw")+'</g></svg>'; }
 const CH_DEFS='<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="chw" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#e2e8f0"/><stop offset="1" stop-color="#94a3b8"/></linearGradient><linearGradient id="chb" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#64748b"/><stop offset=".5" stop-color="#1e293b"/><stop offset="1" stop-color="#020617"/></linearGradient><filter id="chsh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="1" dy="3" stdDeviation="2" flood-color="#000" flood-opacity=".5"/></filter></defs></svg>';
@@ -7085,7 +7085,7 @@ const CH_DEFS='<svg width="0" height="0" style="position:absolute"><defs><linear
   ".chs{position:relative;display:flex;align-items:center;justify-content:center;border:0;padding:0;margin:0;min-width:0;min-height:0;aspect-ratio:1;box-sizing:border-box;cursor:pointer;border-radius:0}"+
   ".chs:disabled{cursor:default}"+
   ".chs.l{background:#f3e2bf}.chs.d{background:#b98a58}"+
-  ".chs.last{background:#e9d46a}"+
+  
   ".chs.sel{box-shadow:inset 0 0 0 4px #22d3ee}"+
   ".chs.chk{background:radial-gradient(circle,#f87171 0%,#dc2626 45%,transparent 75%)}"+
   ".chs.dot::after{content:'';position:absolute;width:30%;height:30%;border-radius:50%;background:rgba(34,197,94,.8);z-index:2}"+
@@ -7107,10 +7107,22 @@ function chTap(sq){ const st=cur; if(!st||st.kind!=="chess"||st.status!=="playin
   chSel=(st.board[sq]&&st.board[sq][0]===me&&legal.some(m=>m.from===sq))?sq:-1;
   if(gameRedraw) gameRedraw(); }
 async function chResign(){ const st=cur&&clone(cur), me=chMySide(st); if(!st||st.status!=="playing"||!me) return; st.status="done"; st.winner=chOpp(me); st.why="resign"; st.doneAt=Date.now(); await saveGame(st); }
+/* أصوات الشطرنج: حركة (نقرة خشب خفيفة)، أكل (طَرقة أثقل)، كش (رنين قصير) */
+let chSndKey=null, chLostN=0;
+function chSndMove(){ tone("sine",520,380,.07,.18); noise(.03,.07,2600,1400); }
+function chSndCap(){ tone("triangle",320,160,.12,.22); noise(.06,.14,1800,700); }
+function chSound(st){
+  const key=gtid+"|"+(st.last||[]).join(",")+"|"+st.turn;
+  const n=((st.lost&&st.lost.w)||[]).length+((st.lost&&st.lost.b)||[]).length;
+  if(chSndKey===null){ chSndKey=key; chLostN=n; return; }
+  if(key===chSndKey) return;
+  const cap=n>chLostN; chSndKey=key; chLostN=n;
+  try{ if(cap) chSndCap(); else chSndMove(); if(st.chk&&st.status==="playing") bell(1180,.35,.05,.12); }catch(e){}
+}
 function drawChess(b){
   const st=cur&&cur.kind==="chess"?cur:null; try{ vwRecalc(); }catch(e){}
   if(!st){ b.append(el("p","mut","انتهت هذه الطاولة أو حُذفت.")); const x=el("button","btn full","إغلاق"); x.onclick=closeGame; b.append(x); return; }
-  if(chK!==gtid){ chK=gtid; chSel=-1; }
+  if(chK!==gtid){ chK=gtid; chSel=-1; chSndKey=null; }
   if(st.status==="waiting"){
     if(waitMode(b,st)) return;
     b.append(ptag(st.W,28),el("p",null,"♟️ بانتظار لاعب…"));
@@ -7118,6 +7130,7 @@ function drawChess(b){
     if(st.host===uid){ const cn=el("button","btn alt full","إلغاء"); cn.style.marginTop="8px"; cn.onclick=endTable; b.append(cn); }
     return; }
   const me=chMySide(st), flip=me==="b";
+  chSound(st);
   const dfs=el("div"); dfs.innerHTML=CH_DEFS; b.append(dfs);
   const top=flip?"w":"b", bot=flip?"b":"w";
   const capOf=c=>(st.lost&&st.lost[c])||[];
