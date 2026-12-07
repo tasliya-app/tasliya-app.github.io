@@ -2926,7 +2926,7 @@ async function instCheckGrant(){
 ".instl{font-size:10px;line-height:1.35;text-align:center;color:#fff;margin-top:3px;font-weight:700;text-shadow:0 1px 2px #000a}";
 document.head.append(s); }catch(e){} })();
 function renderHome(a){
-  instCheckGrant(); startNotif(); homeMusicStart();
+  instCheckGrant(); devSync(); startNotif(); homeMusicStart();
   const w=el("div","hwrap"), g=el("div","hgrid");
   [["rooms","💬","غرف الدردشة","الدخول إلى الغرف العامة","linear-gradient(145deg,#38bdf8 0%,#2563eb 50%,#7c3aed 100%)"],
    ["games","🎮","الألعاب والتسلية","ألعاب ومسابقات","linear-gradient(145deg,#facc15 0%,#f97316 45%,#ec4899 100%)"],
@@ -3217,6 +3217,7 @@ function sheetName(){ sheet("تغيير الاسم والرمز",(c,close)=>{
 function sheetAccount(){ sheet("🔐 تفاصيل الحساب",(c,close)=>{ const A=(window.__acct&&window.__acct())||{email:"",prov:[]};
   const names={"google.com":"Google","facebook.com":"Facebook","password":"البريد وكلمة المرور"}, pv=A.prov.map(x=>names[x]||x).join("، ")||"غير معروف";
   c.append(el("div","mut","البريد الذي سجّلت به"), el("b",null,A.email||"غير متوفر"), el("div","mut","طريقة الدخول: "+pv));
+  { const rb=el("button","btn alt full","📋 نسخ تقرير الصوت (لإرساله للدعم)"); rb.style.marginTop="8px"; rb.onclick=async()=>{ const t=((RT&&RT.diag)||[]).join("\n")||"لا توجد أحداث صوت بعد"; try{ await navigator.clipboard.writeText(t); toast("تم النسخ ✓"); }catch(e){ toast("تعذر النسخ"); } }; c.append(rb); }
   const links={"google.com":"https://myaccount.google.com/security","facebook.com":"https://www.facebook.com/settings?tab=security"};
   if(A.prov.includes("password")){ const o=el("input"), n=el("input"), b=el("button","btn full","تغيير كلمة المرور"); o.type="password"; o.placeholder="كلمة المرور الحالية"; n.type="password"; n.placeholder="كلمة المرور الجديدة (6 أحرف على الأقل)"; o.style.direction="ltr"; n.style.direction="ltr"; b.style.marginTop="8px";
     b.onclick=async()=>{ if(!o.value||!n.value) return toast("املأ الحقلين"); b.disabled=true; try{ await window.__chPw(o.value,n.value); toast("✅ تم تغيير كلمة المرور"); close(); }catch(e){ toast("تعذر التغيير: تحقق من كلمة المرور الحالية"); b.disabled=false; } };
@@ -3431,16 +3432,33 @@ async function auditUser(t){
   Object.entries(K).filter(([k,v])=>v>0).sort((a,b)=>b[1]-a[1]).slice(0,6).forEach(([k,v])=>box.append(el("div","mut",(EARNL[k]||k)+": "+fmtc(v))));
   box.append(el("div","mut","ملاحظة: ليست كل التغييرات مسجّلة، فالفرق الصغير أو القديم قد يكون طبيعياً."));
   return box; }
-function sheetOwner(){ sheet("👑 لوحة المالك",async(c,close)=>{
+/* رقم الجهاز: يُحفظ في ملف المستخدم عند الدخول، ويُستخدم في لوحة المالك فقط لمعرفة الحسابات على الجهاز نفسه */
+function devSync(){ try{ if(!prof||!uid) return; let d=localStorage.getItem("tsl_dev");
+  if(!d){ d=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():(Math.random().toString(36).slice(2)+Date.now().toString(36)); localStorage.setItem("tsl_dev",d); }
+  if(prof.dev!==d) saveProf({dev:d}).catch(()=>{}); }catch(e){} }
+function sheetOwner(pre){ sheet("👑 لوحة المالك",async(c,close)=>{
   const bal=el("div","mut"), setBal=()=>{ bal.textContent="رصيد حسابي: 🪙 "+fmtc(coins); }; setBal(); c.append(bal);
   c.append(el("div","mut","ابحث عن المستخدم برقم الـ ID"));
   let target=null; const found=el("div"), tbal=el("div","mut"); tbal.id="ownTbal";
   const showBal=async()=>{ tbal.textContent=""; if(!target) return; try{ const w=await db.doc("data/users/"+target.id+"/wallet").get(); tbal.textContent="رصيد "+target.p.name+": 🪙 "+fmtc(w.exists?(w.data().coins||0):0); }catch(e){} };
   const sbx=searchBar("ID المستخدم…",async v=>{ target=null; tbal.textContent=""; await userLookup(v,found,(id,p0)=>{ target={id:id,p:p0}; return []; }); showBal(); },()=>{ found.innerHTML=""; target=null; tbal.textContent=""; });
   c.append(sbx.w,found,tbal);
+  if(pre&&pre.pid){ sbx.inp.value=String(pre.pid); try{ await userLookup(String(pre.pid),found,(id,p0)=>{ target={id:id,p:p0}; return []; }); showBal(); }catch(e){} }
   const ab=el("button","btn alt full","🔍 فحص مصادر رصيد المستخدم"); ab.style.marginTop="6px"; const ar=el("div");
   ab.onclick=async()=>{ if(!target) return toast("ابحث عن المستخدم أولاً"); ab.disabled=true; try{ ar.innerHTML=""; ar.append(await auditUser(target)); }catch(e){ toast("تعذر الفحص"); } ab.disabled=false; };
-  c.append(ab,ar);
+  const fb=el("button","btn alt full","➕ إرسال طلب صداقة"); fb.style.marginTop="6px";
+  fb.onclick=async()=>{ if(!target) return toast("ابحث عن المستخدم برقم الـ ID أولاً"); if(target.id===uid) return toast("لا يمكنك إضافة نفسك");
+    fb.disabled=true; try{ await addFriend({uid:target.id,name:target.p.name}); }catch(e){ toast("تعذر إرسال الطلب"); } fb.disabled=false; };
+  const dv=el("button","btn alt full","🧩 البريد والحسابات على الجهاز نفسه"); dv.style.marginTop="6px"; const dr=el("div");
+  dv.onclick=async()=>{ if(!target) return toast("ابحث عن المستخدم أولاً"); dr.innerHTML=""; dv.disabled=true;
+    try{ const ea=await db.doc("data/users/"+target.id+"/acct").get(); dr.append(el("div",null,"📧 البريد: "+(ea.exists&&ea.data().email?ea.data().email:"غير متوفر")));
+      const dev=target.p&&target.p.dev;
+      if(!dev) dr.append(el("p","mut","لا يوجد رقم جهاز مسجّل لهذا المستخدم بعد (يُسجَّل عند دخوله للتطبيق)"));
+      else{ const sn=await db.collection("profiles").where("dev","==",dev).limit(20).get(); const others=sn.docs.filter(d=>d.id!==target.id);
+        dr.append(el("b",null,others.length?"⚠️ "+others.length+" حساب آخر على الجهاز نفسه:":"✓ لا توجد حسابات أخرى على الجهاز نفسه"));
+        others.forEach(d=>{ const p=d.data(); dr.append(el("div","mut","• "+(p.name||"مستخدم")+" — ID: "+(p.pid||""))); }); }
+    }catch(e){ toast("تعذر الفحص"); } dv.disabled=false; };
+  c.append(ab,ar,fb,dv,dr);
   const row=(title,ph,btnTxt,alt,fn)=>{ const w=el("div","owrow"); w.append(el("b",null,title)); const am=el("input"); am.placeholder=ph; am.inputMode="numeric";
     const b=el("button","btn full"+(alt?" alt":""),btnTxt);
     b.onclick=async()=>{ if(!target) return toast("ابحث عن المستخدم برقم الـ ID أولاً"); const n=Math.floor(Number(am.value)); if(!(n>0)) return toast("أدخل عدداً صحيحاً أكبر من صفر");
@@ -4217,6 +4235,7 @@ function mySeat(){ const N=room?micN(room):99; return Object.keys(seats).find(k=
 /* ---------- VOICE: WebRTC mesh between seated players (STUN only) ----------
    signalling in Firestore: rooms/{id}/rtc/{lo_hi} (offer/answer) and rooms/{id}/rtcc (ICE candidates) */
 const RTC_CFG={iceCandidatePoolSize:4,bundlePolicy:"max-bundle",iceTransportPolicy:"all",iceServers:[{urls:"stun:stun.relay.metered.ca:80"},{urls:"turn:global.relay.metered.ca:80",username:"9501c5bd998f88f73dea3146",credential:"xB6ciqyD66m78nHB"},{urls:"turn:global.relay.metered.ca:80?transport=tcp",username:"9501c5bd998f88f73dea3146",credential:"xB6ciqyD66m78nHB"},{urls:"turn:global.relay.metered.ca:443",username:"9501c5bd998f88f73dea3146",credential:"xB6ciqyD66m78nHB"},{urls:"turns:global.relay.metered.ca:443?transport=tcp",username:"9501c5bd998f88f73dea3146",credential:"xB6ciqyD66m78nHB"},{urls:"stun:stun.l.google.com:19302"},{urls:"stun:stun1.l.google.com:19302"},{urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:80?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:3478",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:3478?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},{urls:"turns:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"},{urls:"turns:openrelay.metered.ca:5349",username:"openrelayproject",credential:"openrelayproject"}]};
+const RTC_RELAY=Object.assign({},RTC_CFG,{iceTransportPolicy:"relay"});
 let RT={want:false,rid:null,un:[],pcs:{},acc:{},docs:{},cand:{},audio:{},an:{},mic:null,micP:null,micDenied:false,t0:0,lvl:null,ac:null};
 const rtKey=o=>[uid,o].sort().join("_");
 const rtSid=()=>Math.random().toString(36).slice(2)+Date.now().toString(36);
@@ -4226,7 +4245,7 @@ function rtMic(){
   if(RT.mic) return Promise.resolve(RT.mic);
   if(RT.micDenied||!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia) return Promise.resolve(null);
   if(!RT.micP) RT.micP=(async()=>{ try{ RT.mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false}); rtMeter(uid,RT.mic); return RT.mic; }
-    catch(e){ RT.micDenied=true; toast("تعذّر المايك ("+((e&&e.name)||"خطأ")+") — اسمح للمتصفح باستخدام المايك ثم أعد الجلوس على المقعد"); return null; }
+    catch(e){ RT.micDenied=true; rtLog("المايك مرفوض: "+((e&&e.name)||"خطأ")); toast("تعذّر المايك ("+((e&&e.name)||"خطأ")+") — اسمح للمتصفح باستخدام المايك ثم أعد الجلوس على المقعد"); return null; }
     finally{ RT.micP=null; } })();
   return RT.micP;
 }
@@ -4250,14 +4269,19 @@ function rtLevels(){
     const on=Math.sqrt(s/buf.length)>0.025; document.querySelectorAll('.sc[data-u="'+u+'"]').forEach(el=>el.classList.toggle("talk",on)); });
 }
 function rtPc(o){
-  const key=rtKey(o), role=uid<o?"caller":"callee", pc=new RTCPeerConnection(RTC_CFG);
+  const key=rtKey(o), role=uid<o?"caller":"callee", pc=new RTCPeerConnection((RT.relay&&RT.relay[o])?RTC_RELAY:RTC_CFG);
   pc.__o=o; pc.__role=role; pc.__ses=null; pc.__mic=!!RT.mic;
   if(RT.mic) RT.mic.getAudioTracks().forEach(t=>pc.addTrack(t,RT.mic)); else pc.addTransceiver("audio",{direction:"recvonly"});
   pc.onicecandidate=e=>{ if(e.candidate&&pc.__ses&&RT.rid) db.collection("rooms/"+RT.rid+"/rtcc").add({k:key,s:pc.__ses,r:role,c:JSON.stringify(e.candidate),t:Date.now()}).catch(()=>{}); };
   pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); let a=RT.audio[o]; if(!a){ a=new Audio(); a.autoplay=true; RT.audio[o]=a; } a.srcObject=st; a.muted=LISTEN_MUTE; try{ a.play().catch(()=>{}); }catch(_){} rtMeter(o,st); if(RT.ac&&RT.ac.state==="suspended"&&!RT.hint){ RT.hint=1; toast("اضغط على الشاشة مرة لتفعيل صوت الغرفة 🔊"); } };
-  pc.onconnectionstatechange=()=>{ if(pc.connectionState==="failed"&&RT.pcs[o]===pc){ const w=(RT.warn=RT.warn||{}); if(!w[o]||Date.now()-w[o]>60000){ w[o]=Date.now(); toast("تعذّر الاتصال الصوتي مع "+((PROFS[o]||{}).name||"لاعب")+" — قد تمنع الشبكة الاتصال المباشر"); } } if((pc.connectionState==="failed"||pc.connectionState==="closed")&&RT.pcs[o]===pc){ rtDrop(o); if(role==="callee") RT.acc[o]=null; setTimeout(()=>{ if(RT.rid) rtSync(); },2000); } };
+  pc.onconnectionstatechange=()=>{ const nm=(PROFS[o]||{}).name||"لاعب", wasRelay=!!(RT.relay&&RT.relay[o]); rtLog("اتصال "+nm+": "+pc.connectionState+(wasRelay?" (عبر الوسيط)":""));
+    if(pc.connectionState==="connected") pc.getStats().then(st=>{ let lt="?"; st.forEach(r=>{ if(r.type==="candidate-pair"&&r.nominated){ const lc=st.get(r.localCandidateId); if(lc) lt=lc.candidateType; } }); rtLog("نوع المسار مع "+nm+": "+lt); }).catch(()=>{});
+    if(pc.connectionState==="failed"&&RT.pcs[o]===pc&&!wasRelay){ RT.relay=RT.relay||{}; RT.relay[o]=true; rtLog("فشل المسار المباشر مع "+nm+"، إعادة المحاولة عبر الوسيط"); }
+    if(pc.connectionState==="failed"&&RT.pcs[o]===pc&&wasRelay){ const w=(RT.warn=RT.warn||{}); if(!w[o]||Date.now()-w[o]>60000){ w[o]=Date.now(); toast("تعذّر الاتصال الصوتي مع "+nm+" حتى عبر الوسيط — تحقق من الميكروفون والشبكة"); } }
+    if((pc.connectionState==="failed"||pc.connectionState==="closed")&&RT.pcs[o]===pc){ rtDrop(o); if(role==="callee") RT.acc[o]=null; setTimeout(()=>{ if(RT.rid) rtSync(); },2000); } };
   return pc;
 }
+function rtLog(m){ RT.diag=RT.diag||[]; RT.diag.push(new Date().toLocaleTimeString("ar")+" "+m); if(RT.diag.length>40) RT.diag.shift(); }
 function rtDrop(o){ const pc=RT.pcs[o]; if(pc){ try{ pc.close(); }catch(_){} } delete RT.pcs[o]; const a=RT.audio[o]; if(a){ try{ a.pause(); a.srcObject=null; }catch(_){} delete RT.audio[o]; } if(RT.an[o]){ try{ RT.an[o].disconnect(); }catch(_){} delete RT.an[o]; } }
 function rtCand(key){
   const o=key.split("_").find(x=>x!==uid), pc=RT.pcs[o];
@@ -4617,6 +4641,7 @@ function userMenu(u,nm){ if(!u||!room) return; const P=PROFS[u]||{}, name=P.name
       if(OWNER){ const bl=el("div","mut","🪙 رصيده: …"), ob=el("div","umrow umrow2"); c.append(bl);
         db.doc("data/users/"+u+"/wallet").get().then(w=>{ bl.textContent="🪙 رصيده: "+fmtc(w.exists?(w.data().coins||0):0); }).catch(()=>{ bl.textContent="🪙 تعذر قراءة الرصيد"; });
         const mkO=(t,fn)=>{ const x=el("button","umb",t); x.onclick=fn; ob.append(x); };
+        mkO("⚙️ ضبط المستخدم",()=>{ close(); sheetOwner({pid:P.pid}); });
         mkO("🎁 إرسال مكافأة",async()=>{ const n=Math.floor(Number(prompt("عدد النقاط للمكافأة إلى "+name+"؟"))); if(!(n>0)) return toast("أدخل عدداً صحيحاً"); try{ await grantTo(u,n); toast("🎁 أُرسلت "+fmtc(n)+" إلى "+name); }catch(e){ toast("تعذر إرسال المكافأة"); } });
         mkO("➖ خصم مكافأة",async()=>{ const n=Math.floor(Number(prompt("عدد النقاط للخصم من "+name+"؟"))); if(!(n>0)) return toast("أدخل عدداً صحيحاً"); if(!confirm("خصم "+fmtc(n)+" من "+name+"؟")) return; try{ await debitFrom(u,n); toast("تم الخصم — يُطبَّق عند فتح "+name+" للتطبيق"); }catch(e){ toast("تعذر الخصم"); } });
         umColor(ob); c.append(ob); }
