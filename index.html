@@ -2207,6 +2207,9 @@ html body .gcardhub small{margin-bottom:4px!important;font-size:12px!important}
 /* أزرار قائمة المباريات: أحمر للانضمام، وأزرق للمشاهدة والمتابعة */
 html body #tlist .btn.jn{background:linear-gradient(135deg,#dc2626,#ef4444)!important;color:#fff!important;border:0!important}
 html body #tlist .btn.wt{background:linear-gradient(135deg,#1d4ed8,#38bdf8)!important;color:#fff!important;border:0!important}
+/* إصلاح: زر المشاهدة يبقى أزرق واضحاً، وعداد المشاهدين يبقى ظاهراً وواضحاً داخل الغرفة بعد تغيير الألوان */
+html body #tlist .btn.wt,html body #tlist button.wt{background:linear-gradient(135deg,#1d4ed8,#38bdf8)!important;color:#fff!important;text-shadow:0 1px 2px #0008!important;border:0!important;opacity:1!important}
+html body .gh .vwbtn{display:inline-flex!important;visibility:visible!important;opacity:1!important;background:#1d4ed8!important;color:#fff!important;border:1px solid #bfdbfe!important;text-shadow:0 1px 2px #0008!important;font-size:13px!important;padding:3px 10px!important}
 /* المحفظة: خلفية زاهية، بطاقات ملونة، أرقام ذهبية، وأزرار ملونة (للمالك والمستخدم) */
 .walpage{background:linear-gradient(160deg,#7c3aed 0%,#c026d3 45%,#f43f5e 100%)!important;border-radius:22px;padding:12px;min-height:60vh}
 .walpage .card{background:linear-gradient(145deg,#3b0764,#701a75)!important;border:2px solid #facc15aa!important;color:#fff!important;box-shadow:0 8px 18px #2e106577!important}
@@ -2651,15 +2654,17 @@ function ordersSheet(){
       docs.forEach(o=>{ const r=el("div","card"); const stt=o.status==="pending"?"⏳ بانتظار الإرسال":o.status==="sent"?"✅ أُرسل":"↩️ مسترد";
         r.append(el("b",null,(o.pname||"")+" — "+(o.name||"")), el("div","mut",fmtc(o.price)+" نقطة • "+new Date(o.t||0).toLocaleString("ar")+" • "+stt+" • ID "+o.uid));
         if(o.code) r.append(el("div",null,"الرقم: "+o.code));
-        if(o.status==="pending"){ const i=el("input"); i.placeholder="اكتب رقم البطاقة";
+        if(o.reason) r.append(el("div","mut","سبب الرفض: "+o.reason));
+        if(o.status==="pending"){ const i=el("input"); i.placeholder="اكتب رقم البطاقة"; const rf=el("input"); rf.placeholder="سبب الرفض (اختياري، يظهر للمشتري)";
           const sb=el("button","btn full","📨 إرسال للمشتري"), rb=el("button","btn alt full","↩️ إلغاء واسترداد");
           sb.onclick=async()=>{ const v=i.value.trim(); if(!v) return toast("اكتب رقم البطاقة");
             try{ await db.doc("shopOrders/"+o.id).update({status:"sent",code:v,doneAt:Date.now()}); await notify(o.uid,"shop","🎁 رقم بطاقة "+(o.pname||"")+": "+v,{code:v,oid:o.id}); toast("تم الإرسال ✓"); draw(); }catch(e){ toast("تعذر الإرسال"); } };
-          rb.onclick=async()=>{ if(!confirm("إلغاء الطلب وإرجاع النقاط للمشتري؟")) return;
-            try{ await db.collection("credits").add({to:o.uid,amt:o.price,kind:"shop-refund",from:uid,t:Date.now()}); await db.doc("shopOrders/"+o.id).update({status:"refunded"});
+          rb.onclick=async()=>{ if(!confirm("إلغاء الطلب وإرجاع النقاط للمشتري؟")) return; const reason=rf.value.trim();
+            try{ await db.collection("credits").add({to:o.uid,amt:o.price,kind:"shop-refund",from:uid,t:Date.now()}); await db.doc("shopOrders/"+o.id).update({status:"refunded",reason:reason,refundAt:Date.now()});
+              try{ await notify(o.uid,"info","↩️ تم إلغاء طلب "+(o.pname||"")+" وإرجاع "+fmtc(o.price)+" نقطة"+(reason?" — السبب: "+reason:"")); }catch(_){}
               const pd=(SHP||[]).find(x=>x.id===o.pid); if(pd) await db.doc("shopProducts/"+o.pid).update({stock:(pd.stock||0)+1});
               toast("تم الاسترداد"); draw(); }catch(e){ toast("تعذر الاسترداد"); } };
-          r.append(i,sb,rb); }
+          r.append(i,sb,rf,rb); }
         L.append(r); }); };
     draw();
   });
@@ -3201,7 +3206,7 @@ function sheet(title,build){
   const o=el("div","ov"); o.onclick=e=>{if(e.target===o)o.remove()};
   const c=el("div","card sheet"); c.append(el("b",null,title)); build(c,()=>o.remove()); o.append(c); document.body.append(o);
 }
-const NAME_FREE=20*86400000, NAME_PRICE=20000, BG_PRICE=20000, BG_LIST=[1,2,3,4,5,6,7].map(i=>"bg"+i);
+const NAME_FREE=20*86400000, NAME_PRICE=20000, BG_PRICE=20000, BG_LIST=[1,2,3,4,5,6,7,8,9,10,11,12].map(i=>"bg"+i);
 function sheetName(){ sheet("تغيير الاسم والرمز",(c,close)=>{
   let em=prof.emoji; const inp=el("input"); inp.value=prof.name; inp.maxLength=20;
   const ems=el("div","chips"); AVS.forEach(e=>{const b=el("button","chip"+(e===em?" on":""),e); b.onclick=()=>{em=e;[...ems.children].forEach(x=>x.classList.remove("on"));b.classList.add("on")}; ems.append(b)});
@@ -4266,14 +4271,19 @@ document.addEventListener("pointerdown",rtUnlock,true); document.addEventListene
 function rtLevels(){
   const buf=new Uint8Array(512);
   Object.keys(RT.an).forEach(u=>{ const an=RT.an[u]; an.getByteTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; s+=v*v; }
-    const on=Math.sqrt(s/buf.length)>0.025; document.querySelectorAll('.sc[data-u="'+u+'"]').forEach(el=>el.classList.toggle("talk",on)); });
+    const on=Math.sqrt(s/buf.length)>0.025; if(u===uid&&on) RT.selfAt=Date.now(); document.querySelectorAll('.sc[data-u="'+u+'"]').forEach(el=>el.classList.toggle("talk",on)); });
+  /* عند حديثي أخفّض صوت الآخرين، لأن الصدى يعود إليّ من جهاز المتحدث الآخر بعد تأخير قصير */
+  const duck=!!RT.selfAt&&Date.now()-RT.selfAt<700, want=duck?0.15:1;
+  Object.keys(RT.audio||{}).forEach(o=>{ const a=RT.audio[o]; if(a&&Math.abs(a.volume-want)>0.01){ try{ a.volume=want; }catch(_){} } });
 }
+/* عودة الصوت بعد انقطاع أو إيقاف المتصفح له (الخلفية، قفل الشاشة) */
+document.addEventListener("visibilitychange",()=>{ if(document.hidden) return; try{ if(RT.ac&&RT.ac.state==="suspended") RT.ac.resume().catch(()=>{}); }catch(_){} Object.values(RT.audio||{}).forEach(a=>{ if(a&&a.paused&&a.srcObject) a.play().catch(()=>{}); }); });
 function rtPc(o){
   const key=rtKey(o), role=uid<o?"caller":"callee", pc=new RTCPeerConnection((RT.relay&&RT.relay[o])?RTC_RELAY:RTC_CFG);
   pc.__o=o; pc.__role=role; pc.__ses=null; pc.__mic=!!RT.mic;
   if(RT.mic) RT.mic.getAudioTracks().forEach(t=>pc.addTrack(t,RT.mic)); else pc.addTransceiver("audio",{direction:"recvonly"});
   pc.onicecandidate=e=>{ if(e.candidate&&pc.__ses&&RT.rid) db.collection("rooms/"+RT.rid+"/rtcc").add({k:key,s:pc.__ses,r:role,c:JSON.stringify(e.candidate),t:Date.now()}).catch(()=>{}); };
-  pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); let a=RT.audio[o]; if(!a){ a=new Audio(); a.autoplay=true; RT.audio[o]=a; } a.srcObject=st; a.muted=LISTEN_MUTE; try{ a.play().catch(()=>{}); }catch(_){} rtMeter(o,st); if(RT.ac&&RT.ac.state==="suspended"&&!RT.hint){ RT.hint=1; toast("اضغط على الشاشة مرة لتفعيل صوت الغرفة 🔊"); } };
+  pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); let a=RT.audio[o]; if(!a){ a=new Audio(); a.autoplay=true; RT.audio[o]=a; } a.srcObject=st; a.muted=LISTEN_MUTE; a.onpause=()=>{ if(RT.audio[o]===a&&!a.muted&&a.srcObject) a.play().catch(()=>{}); }; try{ a.play().catch(()=>{}); }catch(_){} rtMeter(o,st); if(RT.ac&&RT.ac.state==="suspended"&&!RT.hint){ RT.hint=1; toast("اضغط على الشاشة مرة لتفعيل صوت الغرفة 🔊"); } };
   pc.onconnectionstatechange=()=>{ const nm=(PROFS[o]||{}).name||"لاعب", wasRelay=!!(RT.relay&&RT.relay[o]); rtLog("اتصال "+nm+": "+pc.connectionState+(wasRelay?" (عبر الوسيط)":""));
     if(pc.connectionState==="connected") pc.getStats().then(st=>{ let lt="?"; st.forEach(r=>{ if(r.type==="candidate-pair"&&r.nominated){ const lc=st.get(r.localCandidateId); if(lc) lt=lc.candidateType; } }); rtLog("نوع المسار مع "+nm+": "+lt); }).catch(()=>{});
     if(pc.connectionState==="failed"&&RT.pcs[o]===pc&&!wasRelay){ RT.relay=RT.relay||{}; RT.relay[o]=true; rtLog("فشل المسار المباشر مع "+nm+"، إعادة المحاولة عبر الوسيط"); }
