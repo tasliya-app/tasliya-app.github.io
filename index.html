@@ -3765,7 +3765,7 @@ function renderDM(a){
     const res=el("div"), sbx=searchBar("ID الصديق…",v=>userLookup(v,res,(id,p)=>{ const c=el("button","btn","💬 محادثة"); c.onclick=()=>openChat({uid:id,name:p.name}); const f=el("button","btn alt","➕ إضافة صديق"); f.onclick=()=>addFriend({uid:id,name:p.name,emoji:p.emoji}); return isFriend(id)?[c,f]:[f]; }),()=>{ res.innerHTML=""; });
     a.append(sbx.w,res,el("div","mut","رقمك: "+prof.pid));
     if(!FR.length) a.append(el("p","mut","لا يوجد أصدقاء بعد. ابحث عن صديق بالـ ID وأضفه."));
-    FR.forEach(f=>{ const pp=PROFS[f.uid]||{}, c=el("div","card room"), av=el("div","av"); setAv(av,pp.emoji||f.emoji||"👤",pp.photo); const t=el("div"); t.style.flex="1"; t.append(el("b",null,pp.name||f.name)); const b=el("button","btn","💬"); b.onclick=()=>openChat({uid:f.uid,name:pp.name||f.name}); c.append(frameWrap(av,AF(pp),3),t,b); a.append(c); });
+    FR.forEach(f=>{ const pp=PROFS[f.uid]||{}, c=el("div","card room"), av=el("div","av"); setAv(av,pp.emoji||f.emoji||"👤",pp.photo); const t=el("div"); t.style.flex="1"; t.append(el("b",null,pp.name||f.name)); const b=el("button","btn","💬"); b.onclick=()=>openChat({uid:f.uid,name:pp.name||f.name}); const dl=el("button","btn alt","🗑"); dl.title="إلغاء الصداقة"; dl.onclick=async()=>{ if(!confirm("إلغاء صداقة "+(pp.name||f.name)+"؟ لن تتمكنا من الدردشة حتى تعودا صديقين.")) return; try{ await db.doc("friendships/"+[uid,f.uid].sort().join("_")).delete(); madeFr.delete(f.uid); FRX=FRX.filter(x=>x!==f.uid); FRL=FRL.filter(x=>x.uid!==f.uid); await db.doc("data/users/"+uid+"/friends").set({list:FRL},{merge:true}); rebuildFR(); render(); toast("تم إلغاء الصداقة"); }catch(e){ toast("تعذر إلغاء الصداقة"); } }; c.append(frameWrap(av,AF(pp),3),t,b,dl); a.append(c); });
     return; }
   if(!inbox.length) a.append(el("p","mut","لا توجد محادثات بعد. ابدأ من قسم الأصدقاء."));
   inbox.forEach(m=>{ const pp=PROFS[m.uid]||{}, d=el("div","card room"), av=el("div","av"); setAv(av,pp.emoji||"💬",pp.photo); const t=el("div"); t.append(el("b",null,m.name),el("div","mut",m.last)); const cbg=dmCount[m.uid]?el("span","dmcb",String(dmCount[m.uid])):null; d.append(frameWrap(av,AF(pp),3),t); if(cbg) d.append(cbg); d.onclick=()=>openChat({uid:m.uid,name:m.name}); a.append(delThreadBtn(m,d)); });
@@ -4268,12 +4268,14 @@ function rtMeter(u,stream){
 function rtUnlock(){ try{ if(!RT.ac) RT.ac=new (window.AudioContext||window.webkitAudioContext)(); if(RT.ac.state==="suspended") RT.ac.resume().catch(()=>{}); }catch(e){}
   Object.values(RT.audio).forEach(a=>{ try{ if(a.paused&&a.srcObject) a.play().catch(()=>{}); }catch(e){} }); }
 document.addEventListener("pointerdown",rtUnlock,true); document.addEventListener("keydown",rtUnlock,true);
+/* مستوى صوت الاستماع الافتراضي للغرف (يؤثر على سماعك فقط، ولا يغيّر مايكك أو صوتك عند الآخرين) */
+const RT_LISTEN_VOL=0.6;
 function rtLevels(){
   const buf=new Uint8Array(512);
   Object.keys(RT.an).forEach(u=>{ const an=RT.an[u]; an.getByteTimeDomainData(buf); let s=0; for(let i=0;i<buf.length;i++){ const v=(buf[i]-128)/128; s+=v*v; }
     const on=Math.sqrt(s/buf.length)>0.025; if(u===uid&&on) RT.selfAt=Date.now(); document.querySelectorAll('.sc[data-u="'+u+'"]').forEach(el=>el.classList.toggle("talk",on)); });
   /* عند حديثي أخفّض صوت الآخرين، لأن الصدى يعود إليّ من جهاز المتحدث الآخر بعد تأخير قصير */
-  const duck=!!RT.selfAt&&Date.now()-RT.selfAt<700, want=duck?0.15:1;
+  const duck=!!RT.selfAt&&Date.now()-RT.selfAt<700, want=duck?0.15:RT_LISTEN_VOL;
   Object.keys(RT.audio||{}).forEach(o=>{ const a=RT.audio[o]; if(a&&Math.abs(a.volume-want)>0.01){ try{ a.volume=want; }catch(_){} } });
 }
 /* عودة الصوت بعد انقطاع أو إيقاف المتصفح له (الخلفية، قفل الشاشة) */
@@ -4283,7 +4285,7 @@ function rtPc(o){
   pc.__o=o; pc.__role=role; pc.__ses=null; pc.__mic=!!RT.mic;
   if(RT.mic) RT.mic.getAudioTracks().forEach(t=>pc.addTrack(t,RT.mic)); else pc.addTransceiver("audio",{direction:"recvonly"});
   pc.onicecandidate=e=>{ if(e.candidate&&pc.__ses&&RT.rid) db.collection("rooms/"+RT.rid+"/rtcc").add({k:key,s:pc.__ses,r:role,c:JSON.stringify(e.candidate),t:Date.now()}).catch(()=>{}); };
-  pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); let a=RT.audio[o]; if(!a){ a=new Audio(); a.autoplay=true; RT.audio[o]=a; } a.srcObject=st; a.muted=LISTEN_MUTE; a.onpause=()=>{ if(RT.audio[o]===a&&!a.muted&&a.srcObject) a.play().catch(()=>{}); }; try{ a.play().catch(()=>{}); }catch(_){} rtMeter(o,st); if(RT.ac&&RT.ac.state==="suspended"&&!RT.hint){ RT.hint=1; toast("اضغط على الشاشة مرة لتفعيل صوت الغرفة 🔊"); } };
+  pc.ontrack=e=>{ const st=e.streams[0]||new MediaStream([e.track]); let a=RT.audio[o]; if(!a){ a=new Audio(); a.autoplay=true; a.volume=RT_LISTEN_VOL; RT.audio[o]=a; } a.srcObject=st; a.muted=LISTEN_MUTE; a.onpause=()=>{ if(RT.audio[o]===a&&!a.muted&&a.srcObject) a.play().catch(()=>{}); }; try{ a.play().catch(()=>{}); }catch(_){} rtMeter(o,st); if(RT.ac&&RT.ac.state==="suspended"&&!RT.hint){ RT.hint=1; toast("اضغط على الشاشة مرة لتفعيل صوت الغرفة 🔊"); } };
   pc.onconnectionstatechange=()=>{ const nm=(PROFS[o]||{}).name||"لاعب", wasRelay=!!(RT.relay&&RT.relay[o]); rtLog("اتصال "+nm+": "+pc.connectionState+(wasRelay?" (عبر الوسيط)":""));
     if(pc.connectionState==="connected") pc.getStats().then(st=>{ let lt="?"; st.forEach(r=>{ if(r.type==="candidate-pair"&&r.nominated){ const lc=st.get(r.localCandidateId); if(lc) lt=lc.candidateType; } }); rtLog("نوع المسار مع "+nm+": "+lt); }).catch(()=>{});
     if(pc.connectionState==="failed"&&RT.pcs[o]===pc&&!wasRelay){ RT.relay=RT.relay||{}; RT.relay[o]=true; rtLog("فشل المسار المباشر مع "+nm+"، إعادة المحاولة عبر الوسيط"); }
